@@ -28,15 +28,57 @@ const S = { set: { exam: iso(today() + 91), name: '' }, cards: {}, log: {}, done
 const objects = o => ['set', 'cards', 'log', 'done', 'packs'].every(k => o?.[k] && typeof o[k] === 'object' && !Array.isArray(o[k]));
 let WORDS = [], BY = new Map(), D, ui = { open: '', draft: '' }, view = 'summary', level = 1, part = 'vocab';
 function load(o) {
-  S.set = { exam: isDate(o.set.exam) ? o.set.exam : S.set.exam, name: String(o.set.name || '') };
+  S.set = { exam: isDate(o.set.exam) ? o.set.exam : S.set.exam, name: String(o.set.name || ''), t: +o.set.t || 0 };
   for (const k of ['cards', 'log', 'done', 'packs']) S[k] = o[k];
-  for (const p of Object.values(S.packs)) if (!p.level) {               // material saved by the first version of the app
+  for (const p of Object.values(S.packs)) if (!p.level && !p.gone) {               // material saved by the first version of the app
     p.level = 3; p.title ||= 'Earlier material';
     if (p.type === 'grammar') p.grammar = p.items;
     if (p.type === 'exercise') p.ex = p.items.map(x => ({ ...x, kind: { reading: 'read', dialogue: 'use', mock: 'test' }[x.kind] || 'test' }));
   }
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { if (!save.warned) toast('This browser is not saving progress. Save a backup file before you close.'); save.warned = true; } }
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { if (!cloud && !save.warned) toast('This browser is not saving progress. Save a backup before you close.'); save.warned = true; }
+  if (cloud) { clearTimeout(save.t); save.t = setTimeout(push, 1500); }
+}
+/* On a claude.ai page, progress is also kept in the viewer's private storage, one document per part.
+   Every write reads and merges first, so two devices never erase each other. */
+let cloud = null, downloads = null, tts = null, pushing = false;
+const PARTS_SAVED = () => ({ set: S.set, log: S.log, done: S.done, cards: S.cards, ...Object.fromEntries(Object.entries(S.packs).filter(([id]) => !window.HSK_PACKS?.[id] || S.packs[id].gone).map(([id, p]) => ['pack-' + id, p])) });
+const sent = {};
+function merge(n, o) {
+  if (!o || typeof o !== 'object') return;
+  if (n === 'set') { if ((o.t || 0) > (S.set.t || 0) && isDate(o.exam)) S.set = o; }
+  else if (n === 'log') { for (const d in o) S.log[d] = { ...S.log[d], ...o[d] }; }
+  else if (n === 'done') { for (const k in o) S.done[k] = Math.max(S.done[k] || 0, o[k]); }
+  else if (n === 'cards') { for (const h in o) if (!S.cards[h] || o[h][5] > S.cards[h][5]) S.cards[h] = o[h]; }
+  else if (n.startsWith('pack-')) { const k = n.slice(5); if (!S.packs[k] || (o.t || 0) > (S.packs[k].t || 0)) S.packs[k] = o; }
+}
+async function push() {
+  if (!cloud) return; if (pushing) { push.again = true; return; } pushing = true; push.again = false;
+  try {
+    for (const n of Object.keys(PARTS_SAVED())) {
+      if (JSON.stringify(PARTS_SAVED()[n]) === sent[n]) continue;
+      const ref = cloud.doc(n), snap = await ref.get(); if (snap.metadata?.fromCache) throw Error('offline');
+      if (snap.exists) merge(n, JSON.parse(snap.data().j));
+      const j = JSON.stringify(PARTS_SAVED()[n]); await ref.set({ j }); sent[n] = j;
+    }
+    status('saved');
+  } catch { status('error'); clearTimeout(save.t); save.t = setTimeout(push, 20000); }
+  pushing = false; if (push.again) push();
+}
+function status(s) { ui.sync = s; const e = $('#sync'); if (e) e.textContent = syncText(); }
+const syncText = () => ({ saved: 'Progress is saved to your Claude account.', error: 'Progress is saved in this browser. Saving to your Claude account failed.' }[ui.sync] || 'Progress is saved in this browser only.');
+const use = async n => { try { return await window.claude?.use?.(n) ?? null; } catch { return null; } };
+async function connect() {
+  use('downloads').then(x => downloads = x); use('tts').then(x => tts = x);
+  const [db, user] = await Promise.all([use('db'), use('user')]), id = await user?.id?.(); if (!db || !id) return;
+  const base = 'data/users/' + id;
+  try {
+    const all = await db.collection(base).get(); if (all.metadata?.fromCache) throw Error('offline');
+    all.docs.forEach(d => { try { const j = d.data().j; merge(d.id, JSON.parse(j)); sent[d.id] = j; } catch { /* skip an unreadable part */ } });
+  } catch { status('error'); }
+  cloud = { doc: n => db.doc(base + '/' + n) }; if (!dlg.open) render(); save();
+}
 const learned = h => (S.cards[h]?.[3] || 0) > 0;
 const isDone = k => (S.done[k] || 0) > 0;
 const markDone = k => { S.done[k] = Date.now(); save(); };
@@ -98,7 +140,9 @@ const span = c => c[1] < 1 ? 'soon' : c[1] < 30 ? plural(c[1], 'day') : plural(M
 let voice = null;
 const findVoice = () => { const v = window.speechSynthesis?.getVoices?.() || []; voice = v.find(x => /^zh[-_]CN/i.test(x.lang)) || v.find(x => /^(zh|cmn)/i.test(x.lang) && !/HK|yue/i.test(x.lang)) || null; };
 findVoice(); window.speechSynthesis?.addEventListener?.('voiceschanged', findVoice);
+const canHear = () => voice || tts;
 function speak(t) {
+  if (!voice && tts) return tts.speak(t, { language: 'zh', rate: .85 }).catch(e => { if (e?.code === 'not_granted') tts = null; });
   if (!voice) return toast('No Chinese voice on this device. Add one in your system speech settings.');
   speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.voice = voice; u.lang = voice.lang; u.rate = .85; speechSynthesis.speak(u);
 }
@@ -114,9 +158,9 @@ function summary() {
       <div class="end">${on ? '<p>Checked in today</p>' : '<button class="btn white" data-act="checkin">Check in</button>'}</div></section>
     <section class="tile s5 teal"><span class="k">Test date</span><div class="num">${Math.max(0, left)}</div><p>${left < 0 ? 'The test day has passed' : `days until ${fmt(t + left)}`}</p><div class="end"><button class="btn line sm" data-act="settings">Change</button></div></section>
     ${s ? `<section class="tile s12 next"><div><span class="k">Next</span><h2 lang="zh-Hans">${esc(s.title)}</h2><p class="small">${esc(s.info)}</p></div><button class="btn" data-act="${s.act}" data-k="${esc(s.k)}">Start</button></section>` : ''}
-    ${[1, 2, 3].map(l => `<a class="tile" href="#${l}/vocab"><div class="lv"><h2>HSK ${l}</h2><span>${percent(l)}%</span></div>${PARTS.map(([p, name]) => { const [a, b] = count(l, p); return `<div class="pr"><span>${name}</span><span class="small">${a} of ${b}</span>${bar(a, b)}</div>`; }).join('')}</a>`).join('')}
+    ${[1, 2, 3].map(l => `<a class="tile" href="#${l}-vocab"><div class="lv"><h2>HSK ${l}</h2><span>${percent(l)}%</span></div>${PARTS.map(([p, name]) => { const [a, b] = count(l, p); return `<div class="pr"><span>${name}</span><span class="small">${a} of ${b}</span>${bar(a, b)}</div>`; }).join('')}</a>`).join('')}
   </div>
-  <p class="foot small">Progress is saved in this browser only. <button data-act="backup">Save a backup</button><button data-act="pickfile">Load a backup</button><input type="file" id="restore" accept=".json,application/json" hidden></p>
+  <p class="foot small"><span id="sync">${syncText()}</span> <button data-act="backup">Save a backup</button><button data-act="pickfile">Load a backup</button><input type="file" id="restore" accept=".json,application/json" hidden></p>
   <p class="foot small">Word lists: Complete HSK Vocabulary (MIT). Meanings adapted from CC-CEDICT (CC BY-SA).</p>`;
 }
 const row = (id, title, info, right, inner) => inner
@@ -133,14 +177,14 @@ const PAGE = {
     + d.units.map(u => row('', u.title, `Words, ${plural(Math.min(12, u.words.length), 'question')}`, (isDone('w:' + u.id) ? tick : '') + btn('homework', level + '/' + u.id, 'Open', 'ghost'))).join('')
 };
 const levelPage = () => `<div class="head lvh"><h1>HSK ${level}</h1><button class="btn ghost sm" data-act="add">Add material</button></div>
-  <nav class="parts" aria-label="HSK ${level} sections">${PARTS.map(([p, name]) => `<a href="#${level}/${p}" ${p === part ? 'aria-current="page"' : ''}>${name}</a>`).join('')}</nav>
+  <nav class="parts" aria-label="HSK ${level} sections">${PARTS.map(([p, name]) => `<a href="#${level}-${p}" ${p === part ? 'aria-current="page"' : ''}>${name}</a>`).join('')}</nav>
   <div class="rail">${PAGE[part](D[level])}</div>`;
 function render() {
   build(); $('#main').innerHTML = view === 'summary' ? summary() : levelPage();
   document.querySelectorAll('#tabs a').forEach(a => { if (a.dataset.v === (view === 'summary' ? 's' : String(level))) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 }
 function route() {
-  const [l, p] = location.hash.slice(1).split('/'); view = D[l] ? 'level' : 'summary';
+  const [l, p] = location.hash.slice(1).split('-'); view = D[l] ? 'level' : 'summary';
   if (view === 'level') { level = +l; part = PAGE[p] ? p : 'vocab'; }
   render(); scrollTo(0, 0);
 }
@@ -176,7 +220,7 @@ function wrongTones(py) {
   return [...out];
 }
 function homework(k) {
-  const u = unitOf(k), kinds = ['mean', 'tone', ...(voice ? ['listen'] : [])], pool = [...new Set([...u.words, ...D[u.l].words])];
+  const u = unitOf(k), kinds = ['mean', 'tone', ...(canHear() ? ['listen'] : [])], pool = [...new Set([...u.words, ...D[u.l].words])];
   const qs = shuffle(u.words).slice(0, 12).map((w, i) => {
     let kind = kinds[i % kinds.length], wrong = kind === 'tone' ? wrongTones(w[1]) : []; if (kind === 'tone' && wrong.length < 3) kind = 'mean';
     const f = { mean: 3, tone: 1, listen: 0 }[kind];
@@ -215,7 +259,7 @@ function quiz() {
     return finish(n ? score : 'Finished', pass || R.x.kind !== 'test' ? 'Marked as done.' : 'You need 80% to mark this test as done.');
   }
   const q = R.qs[R.i], p = R.picked;
-  frame(R.i, n, `<div class="face">${q.audio ? `<button class="btn" data-say="${esc(q.audio)}">${SPK} Play</button>${voice ? '' : `<p class="zh" lang="zh">${esc(q.audio)}</p><p class="small">No Chinese voice here, so read it instead.</p>`}` : ''}${q.q ? (q.big ? `<div class="big ${q.q.length > 3 ? 'long' : ''}" lang="zh">${esc(q.q)}</div>` : `<h3 lang="zh-Hans">${esc(q.q)}</h3>`) : ''}
+  frame(R.i, n, `<div class="face">${q.audio ? `<button class="btn" data-say="${esc(q.audio)}">${SPK} Play</button>${canHear() ? '' : `<p class="zh" lang="zh">${esc(q.audio)}</p><p class="small">No Chinese voice here, so read it instead.</p>`}` : ''}${q.q ? (q.big ? `<div class="big ${q.q.length > 3 ? 'long' : ''}" lang="zh">${esc(q.q)}</div>` : `<h3 lang="zh-Hans">${esc(q.q)}</h3>`) : ''}
   <div class="opts" lang="zh-Hans">${q.options.map((o, i) => `<button data-act="pick" data-k="${i}" ${p === null ? '' : 'disabled'} class="${p === null ? '' : i === q.answer ? 'yes' : i === p ? 'no' : ''}">${esc(o)}</button>`).join('')}</div>${p === null ? '' : `<p><b>${p === q.answer ? 'Correct.' : 'Not quite.'}</b> <span lang="zh-Hans">${esc(q.why)}</span></p>`}</div>
   ${p === null ? '' : '<button class="btn full" data-act="nextq">Continue</button>'}`);
   if (q.audio && p === null && voice) speak(q.audio);
@@ -333,13 +377,18 @@ function settings() {
   show(`<div class="top"><button class="btn ghost sm" data-act="close">Close</button></div><form id="setf" class="stack"><label>Test date<input type="date" id="exam" value="${S.set.exam}" required></label><label>Your name<input id="name" maxlength="30" value="${esc(S.set.name)}"></label><button class="btn">Save</button></form>
   <p class="small" style="margin-top:16px"><a target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=HSK%20test&dates=${d}/${end}">Add the test to Google Calendar</a></p>`);
 }
-function backup() {
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'hsk3', ...S })], { type: 'application/json' })); a.download = `hsk-backup-${iso(today())}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+async function backup() {
+  const filename = `hsk-backup-${iso(today())}.json`, data = JSON.stringify({ app: 'hsk3', ...S });
+  if (downloads) return downloads.save({ filename, data }).catch(() => {});
+  if (window.claude?.use) { copy(data); return toast('Backup copied. Paste it into a note to keep it.'); }      // that page cannot start a download
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 async function restore(f) {
   try { const o = JSON.parse(await f.text()); if (o.app !== 'hsk3' || !objects(o)) throw 0; load(o); save(); render(); toast('Backup loaded'); } catch { toast('That is not a backup file from this app'); }
 }
-const setTheme = t => { document.documentElement.dataset.theme = t; $('#theme').textContent = t === 'dark' ? 'Light' : 'Dark'; $('#theme').setAttribute('aria-label', `Switch to ${t === 'dark' ? 'light' : 'dark'} mode`); try { localStorage.setItem(KEY + '-theme', t); } catch { /* optional */ } };
+let theme = 'light';
+new MutationObserver(() => { if (document.documentElement.dataset.theme !== theme) document.documentElement.dataset.theme = theme; }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+const setTheme = t => { theme = t; document.documentElement.dataset.theme = t; $('#theme').textContent = t === 'dark' ? 'Light' : 'Dark'; $('#theme').setAttribute('aria-label', `Switch to ${t === 'dark' ? 'light' : 'dark'} mode`); try { localStorage.setItem(KEY + '-theme', t); } catch { /* optional */ } };
 
 /* ---------- events ---------- */
 const A = {
@@ -349,9 +398,9 @@ const A = {
   put: k => { R.put.push(+k); const a = R.x.qs[R.i].split('|')[0].split(' '); if (R.put.length === a.length && R.put.map(i => a[i]).join('') === a.join('')) R.right++; order(); }, unput: k => { R.put = R.put.filter(i => i !== +k); order(); }, nexto: () => { R.i++; order(); },
   speakrun: () => { R = { mode: 'speak', x: R.x, q: R.x.lines, i: 0, heard: null }; speakCard(); if (voice) speak(R.q[0].zh); }, rec: record,
   spoke: () => { const r = R.rec; R.rec = null; r?.abort(); touch(); R.i++; R.heard = null; speakCard(); if (R.mode === 'speak' && voice) speak(R.q[R.i].zh); },
-  gram: t => { const l = [1, 2, 3].find(l => D[l].grammar.some(g => g.t === t)); ui.open = 'g' + t; location.hash = `#${l}/grammar`; setTimeout(() => $('details[open]')?.scrollIntoView({ block: 'center' }), 60); },
+  gram: t => { const l = [1, 2, 3].find(l => D[l].grammar.some(g => g.t === t)); ui.open = 'g' + t; location.hash = `#${l}-grammar`; setTimeout(() => $('details[open]')?.scrollIntoView({ block: 'center' }), 60); },
   gtest: t => { const g = [1, 2, 3].flatMap(l => D[l].grammar).find(g => g.t === t); if (!g.q) { touch(); markDone('g:' + t); return render(); } R = { mode: 'quiz', g: t, qs: [g.q], i: 0, right: 0, picked: null }; quiz(); },
-  add: () => { ui.rm = ''; addForm(); }, askai: () => copy(askAI()), remove: id => { if (ui.rm !== id) ui.rm = id; else { delete S.packs[id]; ui.rm = ''; save(); build(); } addForm(); },
+  add: () => { ui.rm = ''; addForm(); }, askai: () => copy(askAI()), remove: id => { if (ui.rm !== id) ui.rm = id; else { S.packs[id] = { t: Date.now(), gone: true }; ui.rm = ''; save(); build(); } addForm(); },
   settings, backup, pickfile: () => $('#restore').click(), theme: () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark')
 };
 document.addEventListener('click', e => {
@@ -362,7 +411,7 @@ document.addEventListener('toggle', e => {                    // one open row at
   const d = e.target; if (!d.matches?.('details.r')) return;
   if (d.open) { ui.open = d.dataset.id; document.querySelectorAll('details.r[open]').forEach(x => { if (x !== d) x.open = false; }); } else if (ui.open === d.dataset.id) ui.open = '';
 }, true);
-document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'addf') add(); if (e.target.id === 'setf') { S.set = { exam: isDate($('#exam').value) ? $('#exam').value : S.set.exam, name: $('#name').value.trim() }; save(); dlg.close(); } });
+document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'addf') add(); if (e.target.id === 'setf') { S.set = { exam: isDate($('#exam').value) ? $('#exam').value : S.set.exam, name: $('#name').value.trim(), t: Date.now() }; save(); dlg.close(); } });
 document.addEventListener('input', e => { if (e.target.id === 'atext') ui.draft = e.target.value; if (e.target.id === 'atitle') ui.title = e.target.value; });
 document.addEventListener('change', e => { if (e.target.id === 'restore' && e.target.files[0]) restore(e.target.files[0]); });
 document.addEventListener('keydown', e => {
@@ -378,7 +427,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && !d
   let t = 'light'; try { if (localStorage.getItem(KEY + '-theme') === 'dark') t = 'dark'; } catch { /* light */ } setTheme(t);
   try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (objects(o)) load(o); } catch { /* start fresh */ }
   try { WORDS = window.HSK_WORDS || await (await fetch('words.json')).json(); } catch { $('#main').innerHTML = '<h1>The word list did not load</h1><p>Check your connection and reload the page.</p>'; return; }
-  for (const [id, p] of Object.entries(window.HSK_PACKS || {})) if (!S.packs[id] && !isDone('pack:' + id)) { S.packs[id] = p; S.done['pack:' + id] = Date.now(); }   // private material built into one copy
-  build(); route();
+  for (const [id, p] of Object.entries(window.HSK_PACKS || {})) if (!S.packs[id]) S.packs[id] = p;   // private material built into one copy
+  build(); route(); connect();
 })();
 }
