@@ -1,9 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<title>HSK 3 in 90 days</title>
-<meta name="claude:search" content="A Mandarin study app that takes a learner from HSK 1 to HSK 3 in about three months. It plans new words and reviews for each day, runs flashcards with spaced repetition, listening, meaning and tone drills, tracks progress on a bento dashboard, sets calendar reminders and has a chat advisor. Similar to Anki or a vocabulary trainer.">
+<title>HSK 1 to 3</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,17 +11,14 @@
 </head>
 <body>
 <header class="nav">
-  <a class="brand" href="#today">
-    <span class="logo" lang="zh" aria-hidden="true">三</span>
-    <span><b>HSK 3</b><small id="navsub">from HSK 1</small></span>
-  </a>
-  <nav id="tabs" aria-label="Sections">
-    <a href="#today">Today</a><a href="#plan">Plan</a><a href="#practice">Practice</a><a href="#words">Words</a><a href="#advisor">Advisor</a><a href="#content">Content</a>
+  <a class="brand" href="#summary" aria-label="Summary"><span class="logo" lang="zh" aria-hidden="true">三</span></a>
+  <nav id="tabs" aria-label="Main">
+    <a href="#summary" data-v="s">Summary</a><a href="#1/vocab" data-v="1">HSK 1</a><a href="#2/vocab" data-v="2">HSK 2</a><a href="#3/vocab" data-v="3">HSK 3</a>
   </nav>
-  <button class="btn sm" data-act="study">Study</button>
+  <button class="btn ghost sm" id="theme" data-act="theme">Dark</button>
 </header>
-<main id="main"><p class="dek">Loading your words…</p></main>
-<dialog id="player" aria-label="Study session"></dialog>
+<main id="main"><p class="dek">Loading…</p></main>
+<dialog id="player" tabindex="-1" aria-label="Lesson"></dialog>
 <div id="toast" role="status" popover="manual"></div>
 <script src="content.js"></script>
 <script src="app.js"></script>
