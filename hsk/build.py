@@ -1,11 +1,16 @@
 """Build the whole app into one file that opens by double-click.
 python3 build.py                          -> hsk3-standalone.html
-python3 build.py packs.json out.html      -> a personal copy with private material inside (keep it out of this repo)"""
+python3 build.py packs.json out.html      -> a personal copy with private material inside (keep it out of this repo)
+python3 build.py current.html out.html    -> the same, taking the private material from the page that is live now"""
 import json, pathlib, re, sys
 d = pathlib.Path(__file__).parent
 read = lambda n: (d / n).read_text(encoding='utf-8')
 js = lambda s: re.sub(r'</(?=script)', r'<\\/', s, flags=re.I)
-dump = lambda p: json.dumps(json.loads(pathlib.Path(p).read_text(encoding='utf-8')), ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
+def data(p):
+    s = pathlib.Path(p).read_text(encoding='utf-8')
+    if not str(p).endswith('.html'): return json.loads(s)
+    return json.JSONDecoder().raw_decode(s, s.index('window.HSK_PACKS = {') + len('window.HSK_PACKS = '))[0]
+dump = lambda p: json.dumps(data(p), ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
 h = read('index.html')
 def sub(a, b):
     global h
