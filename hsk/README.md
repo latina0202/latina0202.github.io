@@ -11,3 +11,6 @@ store, and the advisor, Google Calendar and content generation buttons work.
 
 Word data: [Complete HSK Vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary),
 copyright (c) Yanis Zafirópulos, MIT License. Definitions adapted from CC-CEDICT, CC BY-SA.
+
+`python3 build.py` writes `hsk3-standalone.html`, one file to share with anyone. It opens by double-click,
+starts in light mode with a dark toggle, and keeps progress in that browser with a backup file.

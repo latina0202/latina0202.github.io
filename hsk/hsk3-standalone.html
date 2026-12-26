@@ -1,0 +1,945 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>HSK 3 in 90 days</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500&display=swap">
+<style>
+/* Tokens come from the portfolio's bento.css: same greys, teal, radii and type. */
+:root {
+  color-scheme: light;
+  --l0:#F6F7F6; --l1:#EFF2F0; --l2:#E7ECE9; --card:#FFFFFF;
+  --ink:#111614; --ink-2:#3E4643; --muted:#5E6764; --line:#E4E7E5; --line-2:#D5DAD7;
+  --chip:#1F6F6B; --chip-ink:#FFFFFF; --swipe:#CFE6E2; --bad:#A8402F;
+  --dark:#111614; --dark-line:#111614;
+  --mono:'Geist Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) {
+  color-scheme: dark;
+  --l0:#0E1211; --l1:#131817; --l2:#181F1D; --card:#151A19;
+  --ink:#EEF2F0; --ink-2:#B7C0BC; --muted:#8B9591; --line:#232A28; --line-2:#2E3633;
+  --chip:#3DD6B5; --chip-ink:#04140F; --swipe:#1D4A40; --bad:#F0907F; --dark:#1B2220; --dark-line:#2E3633; } }
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --l0:#0E1211; --l1:#131817; --l2:#181F1D; --card:#151A19;
+  --ink:#EEF2F0; --ink-2:#B7C0BC; --muted:#8B9591; --line:#232A28; --line-2:#2E3633;
+  --chip:#3DD6B5; --chip-ink:#04140F; --swipe:#1D4A40; --bad:#F0907F; --dark:#1B2220; --dark-line:#2E3633; }
+
+* { box-sizing:border-box; margin:0; padding:0; min-width:0; }
+body { background:var(--l0); color:var(--ink); font:16px/1.55 'Geist','Inter','Noto Sans SC',system-ui,sans-serif; -webkit-font-smoothing:antialiased; overflow-x:clip; }
+[lang=zh] { font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif; }
+a { color:inherit; }
+h1,h2,h3 { font-weight:600; letter-spacing:-.03em; line-height:1.1; text-wrap:balance; }
+h1 { font-size:clamp(44px,7.4vw,84px); line-height:.98; letter-spacing:-.055em; margin:14px 0 18px; }
+h1.sub { font-size:clamp(34px,5vw,50px); letter-spacing:-.04em; margin:12px 0; }
+h2 { font-size:26px; } h3 { font-size:19px; letter-spacing:-.02em; }
+.dek { color:var(--ink-2); font-size:18px; max-width:60ch; }
+.k { font:500 12px/1.4 var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); display:block; }
+.small { font-size:14px; color:var(--muted); }
+.bad { color:var(--bad); }
+:focus-visible { outline:2px solid var(--chip); outline-offset:3px; }
+
+/* nav */
+.nav { position:fixed; z-index:20; top:14px; left:50%; transform:translateX(-50%); width:min(1040px,calc(100% - 28px)); display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 8px 8px 12px; border:1px solid var(--line); border-radius:999px; background:color-mix(in srgb,var(--card) 86%,transparent); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); box-shadow:0 10px 30px -18px rgba(17,22,20,.35); }
+.brand { display:flex; align-items:center; gap:10px; text-decoration:none; line-height:1.25; }
+.brand b { display:block; font-weight:600; font-size:14.5px; } .brand small { font:13px/1.2 var(--mono); color:var(--muted); white-space:nowrap; }
+.logo { width:34px; height:34px; border-radius:10px; background:var(--dark); color:#F3F5F4; display:grid; place-items:center; font-size:18px; flex:none; }
+#tabs { display:flex; gap:2px; }
+#tabs a { text-decoration:none; font-size:14px; color:var(--muted); padding:8px 13px; border-radius:999px; }
+#tabs a:hover { background:var(--line); color:var(--ink); }
+#tabs a[aria-current] { background:var(--l2); color:var(--ink); font-weight:500; }
+
+main { max-width:1120px; margin:0 auto; padding:118px 26px 80px; }
+.head { margin-bottom:34px; }
+
+/* buttons */
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:10px 20px; border-radius:999px; border:1px solid var(--chip); background:var(--chip); color:var(--chip-ink); font:500 15px/1.2 inherit; font-family:inherit; text-decoration:none; cursor:pointer; transition:filter .2s,transform .2s; }
+.btn:hover { filter:brightness(1.08); } .btn:active { transform:scale(.98); }
+.btn.ghost { background:transparent; color:var(--ink); border-color:var(--line-2); } .btn.ghost:hover { background:var(--l1); filter:none; }
+.btn.white { background:#fff; border-color:#fff; color:#111614; }
+.btn.sm { padding:8px 16px; font-size:14px; min-height:40px; }
+.btn[disabled] { opacity:.5; cursor:default; }
+.row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.say { width:40px; height:40px; border-radius:50%; border:1px solid var(--line-2); background:transparent; color:inherit; cursor:pointer; display:inline-grid; place-items:center; flex:none; }
+.say:hover { background:var(--l1); color:var(--ink); }
+
+/* bento */
+.bento { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:14px; }
+.tile { grid-column:span 4; background:var(--card); border:1px solid var(--line); border-radius:24px; padding:26px 28px; display:flex; flex-direction:column; gap:14px; }
+.tile>.end { margin-top:auto; }
+.s3{grid-column:span 3}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:1/-1}
+.tile.dark { background:var(--dark); border-color:var(--dark-line); color:#F3F5F4; position:relative; overflow:hidden; min-height:320px; }
+.tile.dark .k,.tile.dark .small { color:#A9B2AE; }
+.tile.dark h2 { font-size:clamp(30px,3.9vw,44px); letter-spacing:-.04em; max-width:9.5em; }
+.tile.dark .glyph { position:absolute; right:26px; top:22px; text-align:right; line-height:1; }
+.glyph b { font-weight:400; font-size:clamp(64px,10vw,120px); color:#3DD6B5; white-space:nowrap; }
+.glyph b.long { font-size:clamp(40px,5.4vw,64px); }
+.glyph span { display:block; font-size:15px; color:#C9D0CD; margin-top:12px; }
+.tile.teal { background:var(--chip); border-color:var(--chip); color:var(--chip-ink); }
+.tile.teal .k { color:inherit; opacity:.85; }
+.num { font-size:clamp(72px,10vw,116px); font-weight:600; letter-spacing:-.06em; line-height:.9; font-variant-numeric:tabular-nums; }
+a.tile { text-decoration:none; } 
+
+/* career-path line, reused as the level path */
+.path { position:relative; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.path li { list-style:none; position:relative; padding:38px 24px 0 0; }
+.path li::before { content:""; position:absolute; top:calc(12px - var(--s)/2); left:0; width:var(--s); height:var(--s); border-radius:50%; background:var(--card); border:3px solid var(--chip); z-index:1; }
+.path li.full::before { background:var(--chip); }
+.path li i { position:absolute; top:10px; left:4px; right:-4px; height:4px; background:var(--l2); border-radius:2px; overflow:hidden; } .path li:last-child i { right:0; }
+.path li i::after { content:""; display:block; height:100%; width:var(--p); background:var(--chip); }
+.path b { font-size:21px; font-weight:600; letter-spacing:-.025em; display:block; }
+
+/* cohort calendar */
+.cal { display:grid; grid-template-columns:repeat(var(--w),minmax(0,1fr)); grid-template-rows:repeat(7,auto); grid-auto-flow:column; gap:5px; }
+.cal i { aspect-ratio:1; border-radius:5px; background:var(--l2); }
+.cal .rest { background:transparent; border:1px solid var(--line-2); }
+.cal .a1 { background:color-mix(in srgb,var(--chip) 40%,var(--card)); } .cal .a2 { background:color-mix(in srgb,var(--chip) 70%,var(--card)); } .cal .a3 { background:var(--chip); }
+.cal .now { box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink); }
+
+.zh { font-size:20px; line-height:1.5; }
+.pat { font:500 14px/1.5 var(--mono),'Noto Sans SC'; background:var(--l1); border-radius:12px; padding:8px 12px; }
+
+/* rail of weeks and lists */
+.rail { background:var(--card); border:1px solid var(--line); border-radius:24px; overflow:hidden; }
+.rail>*+* { border-top:1px solid var(--line); }
+.rail summary,.item { display:grid; align-items:center; gap:6px 18px; padding:18px 24px; }
+.rail summary { grid-template-columns:110px minmax(0,1fr) 150px; cursor:pointer; list-style:none; } .rail summary::-webkit-details-marker { display:none; }
+.rail summary:hover { background:var(--l1); }
+.rail .in { padding:4px 24px 24px; display:grid; gap:16px; }
+.cur summary b::after { content:"now"; margin-left:8px; font:500 13px var(--mono); color:var(--chip); }
+.bar { height:6px; border-radius:3px; background:var(--l2); overflow:hidden; } .bar i { display:block; height:100%; background:var(--chip); }
+.chips { display:flex; flex-wrap:wrap; gap:7px; }
+.chips span,.chips button { border:1px solid var(--line-2); border-radius:999px; padding:4px 12px; font-size:15px; background:transparent; color:inherit; font-family:inherit; }
+.chips button { min-height:40px; cursor:pointer; font-size:14.5px; } .chips button[aria-pressed=true] { background:var(--ink); color:var(--l0); border-color:var(--ink); }
+.chips button[disabled] { opacity:.5; cursor:default; } .chips .ok { background:var(--swipe); border-color:transparent; }
+.word { grid-template-columns:40px minmax(90px,150px) minmax(0,1fr) auto; padding:12px 20px; }
+.word b { font-weight:500; font-size:22px; line-height:1.3; } .word small { display:block; font-size:14px; color:var(--muted); }
+
+/* today's lesson and the week by day */
+.steps { list-style:none; display:grid; } .steps li { display:grid; grid-template-columns:22px minmax(0,1fr) auto; gap:14px; align-items:center; padding:11px 0; border-top:1px solid var(--line); min-height:63px; }
+.steps i { width:18px; height:18px; border-radius:50%; border:3px solid var(--chip); } .steps .done i { background:var(--chip); } .steps b { font-weight:600; display:block; } .steps .done b { color:var(--muted); }
+.days { display:grid; grid-template-columns:repeat(auto-fit,minmax(112px,1fr)); gap:8px; } .days div { background:var(--l1); border:1px solid transparent; border-radius:14px; padding:12px; font-size:14px; display:grid; gap:3px; align-content:start; } .days b { font-weight:600; } .days span { color:var(--muted); } .days .on { border-color:var(--chip); }
+
+.setup #tabs, .setup .nav [data-act=study] { display:none; }
+.brand b { max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* forms */
+label { display:grid; gap:6px; font-size:14px; color:var(--ink-2); }
+input,select,textarea { font:16px/1.4 inherit; font-family:inherit; color:var(--ink); background:var(--l0); border:1px solid var(--line-2); border-radius:14px; padding:10px 14px; min-height:44px; width:100%; }
+textarea { resize:vertical; min-height:120px; }
+.form { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; font:13.5px/1.55 var(--mono),'Noto Sans SC'; background:var(--l1); border-radius:14px; padding:16px; max-height:260px; overflow:auto; }
+
+/* chat */
+.chat { display:flex; flex-direction:column; gap:12px; max-height:460px; overflow:auto; }
+.chat p { white-space:pre-wrap; padding:12px 16px; border-radius:18px; background:var(--l1); max-width:88%; overflow-wrap:anywhere; } .chat .me { align-self:flex-end; background:var(--swipe); }
+.tips { list-style:none; display:grid; gap:14px; } .tips li { border-top:1px solid var(--line); padding-top:14px; } .tips li:first-child { border:0; padding:0; } .tips b { font-weight:600; display:block; }
+
+/* player */
+dialog { margin:auto; width:min(680px,calc(100% - 24px)); max-height:calc(100dvh - 24px); border:1px solid var(--line); border-radius:28px; background:var(--card); color:var(--ink); padding:24px 28px 28px; overflow:auto; }
+dialog::backdrop { background:rgba(14,18,17,.55); }
+.top { display:flex; align-items:center; gap:14px; margin-bottom:12px; } .top .bar { flex:1; }
+.face { min-height:330px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:10px; }
+.face .big { font-size:clamp(60px,15vw,104px); line-height:1.15; font-weight:400; } .face .big.long { font-size:clamp(40px,10vw,64px); }
+.face .py { font-size:22px; color:var(--chip); } .face .en { font-size:20px; font-weight:500; }
+.ex { border-top:1px solid var(--line); padding-top:12px; margin-top:8px; width:100%; }
+.grades { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; } .grades .btn { flex-direction:column; gap:2px; border-radius:18px; padding:10px 4px; } .grades small { font-weight:400; font-size:13px; opacity:.85; }
+.opts { display:grid; gap:9px; width:100%; margin-top:14px; } .opts button { text-align:left; min-height:50px; padding:11px 18px; border-radius:16px; border:1px solid var(--line-2); background:transparent; color:inherit; font:17px/1.4 inherit; font-family:inherit; cursor:pointer; }
+.opts button:hover:not([disabled]) { background:var(--l1); } .opts .yes { background:var(--swipe); border-color:var(--chip); } .opts .no { border-color:var(--bad); color:var(--bad); }
+.line { display:grid; grid-template-columns:40px minmax(0,1fr); gap:12px; padding:8px 0; text-align:left; }
+#toast { position:fixed; inset:auto auto 28px 50%; border:0; margin:0; display:block; transform:translate(-50%,20px); background:var(--ink); color:var(--l0); padding:12px 20px; border-radius:999px; font-size:15px; opacity:0; pointer-events:none; transition:.2s; z-index:40; max-width:calc(100% - 32px); } #toast.on { opacity:1; transform:translate(-50%,0); }
+
+.nav-end { display:flex; gap:8px; }
+@media (max-width:900px) { .brand small,.nav [data-act=study] { display:none; } .tile.s3 { grid-column:span 6; } .s5,.s6,.s7,.s8,.s12,.wide { grid-column:1/-1; } .tile { padding:22px; } .cal { max-width:460px; } }
+@media (max-width:680px) {
+  main { padding:84px 16px 110px; }
+  .nav { position:absolute; top:10px; padding:7px 12px 7px 8px; width:auto; left:16px; gap:18px; transform:none; background:var(--card); backdrop-filter:none; -webkit-backdrop-filter:none; }
+  #tabs { position:fixed; left:12px; right:12px; bottom:12px; justify-content:space-between; gap:0; background:var(--card); border:1px solid var(--line); border-radius:999px; padding:4px; box-shadow:0 10px 30px -14px rgba(17,22,20,.45); }
+  #tabs a { padding:11px 7px; font-size:13px; }
+  #main .tile,.s5 { grid-column:1/-1; padding:22px; } .tile.dark { min-height:300px; } 
+  .rail summary { grid-template-columns:minmax(0,1fr) 90px; padding:16px 18px; } .rail summary>:first-child { grid-column:1/-1; }
+  .word { grid-template-columns:40px minmax(0,1fr) auto; padding:12px 14px; } .word>:nth-child(3) { grid-column:2/-1; grid-row:2; }
+  .path { grid-template-columns:1fr; gap:22px; } .path li { padding:0 0 0 38px; } .path li::before { left:calc(12px - var(--s)/2); } .path li i { left:38px; right:0 !important; top:auto; bottom:-10px; }
+  dialog { padding:18px; }
+  #toast { bottom:82px; }
+}
+@media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="#today">
+    <span class="logo" lang="zh" aria-hidden="true">三</span>
+    <span><b>HSK 3</b><small id="navsub">from HSK 1</small></span>
+  </a>
+  <nav id="tabs" aria-label="Sections">
+    <a href="#today">Today</a><a href="#plan">Plan</a><a href="#practice">Practice</a><a href="#words">Words</a><a href="#advisor">Advisor</a><a href="#content">Content</a>
+  </nav>
+  <div class="nav-end"><button class="btn ghost sm" id="theme" data-act="theme">Dark</button><button class="btn sm" data-act="study">Study</button></div>
+</header>
+<main id="main"><p class="dek">Loading your words…</p></main>
+<dialog id="player" aria-label="Study session"></dialog>
+<div id="toast" role="status" popover="manual"></div>
+<script>window.STANDALONE = true; window.HSK_WORDS = [["的","de","possessive or describing particle",1,1,0],["了","le","completed action; change of state",1,1,0],["我","wǒ","I; me; my",1,1,0],["是","shì","to be",1,1,0],["你","nǐ","you",1,1,0],["在","zài","to be at; in; -ing marker",1,1,0],["不","bù","not; no",1,1,0],["有","yǒu","to have; there is",1,1,0],["他","tā","he; him",1,1,0],["这","zhè","this",1,1,0],["就","jiù","then; just; right away",2,2,0],["说","shuō","to speak; to say",1,0,0],["个","gè","general measure word",1,1,0],["和","hé","and; with",1,1,0],["人","rén","person; people",1,1,0],["我们","wǒ men","we; us",1,1,0],["要","yào","to want; to need; to be going to",1,2,0],["好","hǎo","good; appropriate; proper",1,1,0],["一","yī","one; single",1,1,0],["会","huì","can (learned skill); will",1,1,0],["也","yě","also; too",1,2,0],["都","dōu","all; both",1,1,0],["对","duì","correct; towards; to",1,0,0],["上","shàng","up; on; to get on",1,1,0],["到","dào","to arrive; to; until",1,2,0],["来","lái","to come",1,1,0],["很","hěn","very",1,1,0],["还","hái","still; also; in addition",1,2,10],["去","qù","to go; to go to (a place)",1,1,0],["她","tā","she",1,1,0],["着","zhe","ongoing state (after a verb)",2,2,0],["想","xiǎng","to want to; to think; to miss",1,1,0],["没有","méi yǒu","haven't; hasn't",1,0,0],["能","néng","can; to be able to",1,1,0],["给","gěi","to give; to; for",1,2,0],["啊","a","exclamation particle",2,3,0],["那","nà","that; then",1,1,0],["他们","tā men","they",1,0,0],["把","bǎ","moves the object before the verb; measure word",3,3,10],["看","kàn","to look; to watch; to read",1,1,0],["做","zuò","to make; to produce; to write",1,1,0],["让","ràng","to let; to make (someone do)",2,2,0],["被","bèi","by (passive marker)",3,3,10],["什么","shén me","what",1,1,0],["但","dàn","but; yet; however",2,0,0],["自己","zì jǐ","oneself; one's own",2,3,1],["点","diǎn","o'clock; point; to order (food)",1,1,0],["吧","ba","particle: suggestion or guess",1,2,0],["可以","kě yǐ","can; may",1,2,0],["得","de","links a verb to how it is done (说得好)",2,2,0],["为","wèi","for; for the sake of",3,2,0],["过","guò","to pass; to spend (time); have done (after verb)",2,0,0],["没","méi","not (have); didn't",0,1,0],["大","dà","big; large",1,1,0],["下","xià","down; downwards",1,1,0],["从","cóng","from",2,2,2],["中","zhōng","middle; in the middle of; China (short)",3,0,0],["里","lǐ","inside; in",1,1,0],["真","zhēn","really; truly",1,2,0],["现在","xiàn zài","now; at present",1,1,0],["年","nián","year",1,1,0],["用","yòng","to use; to employ",3,3,10],["多","duō","many; much; more",1,1,0],["两","liǎng","two (of something)",1,2,0],["天","tiān","day; sky",1,0,0],["吗","ma","yes/no question particle",1,1,0],["等","děng","to wait; and so on",2,0,2],["这样","zhè yàng","like this; this way",2,0,0],["出","chū","to go out; to come out",2,2,2],["已经","yǐ jīng","already",2,2,2],["太","tài","too; extremely",1,1,0],["最","zuì","most",2,2,0],["如果","rú guǒ","if; in case",3,3,11],["再","zài","again; then",1,2,0],["因为","yīn wèi","because; owing to",2,2,0],["又","yòu","again (already happened)",3,3,10],["呢","ne","particle: and you?; still going on",1,1,0],["可","kě","can; may; but",3,0,0],["只","zhǐ","only",1,3,0],["次","cì","time (occurrence)",2,2,0],["小","xiǎo","small; tiny",1,1,0],["知道","zhī dào","to know; to become aware of; also pr. [zhī dao]",1,2,0],["时候","shí hou","time; moment (when)",1,1,0],["问题","wèn tí","question; problem",1,2,0],["走","zǒu","to walk; to go",2,2,2],["工作","gōng zuò","to work; job",1,1,0],["事","shì","matter; thing",1,0,0],["它","tā","it",1,2,0],["后","hòu","after; behind; later",1,0,0],["时","shí","time; hour; when",2,0,0],["但是","dàn shì","but; however",2,2,0],["该","gāi","should",3,0,0],["家","jiā","home; family; measure word for shops",1,1,0],["你们","nǐ men","you (plural)",1,0,0],["前","qián","front; forward",1,0,0],["时间","shí jiān","time; period",1,2,0],["可能","kě néng","maybe; possible",2,2,0],["更","gèng","more; even more",3,3,9],["怎么","zěn me","how; how come",1,1,0],["爱","ài","to love; to be fond of; to like",1,1,0],["需要","xū yào","to need; to want; to demand",3,3,4],["这些","zhè xiē","these",1,0,0],["开始","kāi shǐ","to begin; beginning",2,2,2],["地","de","-ly (before a verb); ground (dì)",2,3,0],["才","cái","only then; not until; only",3,3,10],["跟","gēn","with; and; to follow",2,3,0],["喜欢","xǐ huan","to like; to be fond of",1,1,0],["吃","chī","to eat",1,1,0],["谁","shéi","who",1,1,0],["新","xīn","new; newly",1,2,0],["像","xiàng","to be like; to look like",3,3,11],["找","zhǎo","to try to find; to look for",1,2,0],["打","dǎ","to hit; to play (ball); to make (a call)",2,0,0],["快","kuài","fast; soon",2,2,2],["今天","jīn tiān","today",1,1,0],["比","bǐ","than; to compare",2,2,0],["所以","suǒ yǐ","therefore; as a result",2,2,0],["还是","hái shi","or (in questions); still; had better",2,3,0],["月","yuè","moon; month",1,1,0],["觉得","jué de","to feel; to think",1,2,0],["那么","nà me","so; that much; in that case",2,0,0],["向","xiàng","towards",3,2,8],["这么","zhè me","so much; this much",2,0,0],["认为","rèn wéi","to believe; to think; to consider",3,3,7],["起来","qǐ lái","to get up; to stand up",2,0,1],["一起","yì qǐ","together",2,2,1],["起","qǐ","to rise; to raise",3,0,0],["应该","yīng gāi","ought to; should",3,3,7],["位","wèi","measure word for people (polite)",2,3,0],["带","dài","to bring; to take along",3,3,8],["见","jiàn","to see; to meet",1,0,0],["几","jǐ","how many; a few",1,1,9],["种","zhǒng","kind; type",3,3,0],["希望","xī wàng","to hope; a hope; a wish",2,2,3],["车","chē","car; vehicle",1,0,0],["一些","yì xiē","some; a few",1,0,0],["大家","dà jiā","everyone",1,2,0],["发现","fā xiàn","to notice; to become aware of; to discover",3,3,7],["听","tīng","to listen; to hear",1,1,0],["手","shǒu","hand",2,0,1],["非常","fēi cháng","very; extremely",1,2,0],["开","kāi","to open; to turn on; to drive",1,1,0],["一定","yí dìng","definitely; surely",3,3,10],["叫","jiào","to be called; to call",1,1,0],["生活","shēng huó","to live; life",3,0,0],["一直","yì zhí","always; straight ahead",3,3,10],["孩子","hái zi","child",1,2,0],["这里","zhè lǐ","here",1,0,0],["发生","fā shēng","to happen; to occur; to take place",3,0,9],["别","bié","don't; other",2,2,0],["请","qǐng","please; to invite",1,1,0],["钱","qián","money",1,1,0],["公司","gōng sī","company; firm; corporation",1,2,0],["不要","bú yào","don't; to not want",1,0,0],["本","běn","measure word for books",1,1,0],["第一","dì yī","first; number one",0,2,0],["回","huí","to return; to go back",1,1,0],["东西","dōng xi","thing; stuff",1,1,0],["为了","wèi le","in order to",3,3,0],["三","sān","three; 3",1,1,0],["名","míng","name; measure word for people",2,0,1],["一样","yí yàng","the same",3,3,11],["只是","zhǐ shì","merely; only; just",3,0,0],["世界","shì jiè","world",3,3,8],["而且","ér qiě","and also; moreover",3,3,11],["买","mǎi","to buy; to purchase",1,1,0],["重要","zhòng yào","important; significant",3,3,7],["必须","bì xū","to have to; must",3,3,7],["问","wèn","to ask; to inquire",1,2,0],["长","cháng","long",2,2,1],["告诉","gào su","to tell",2,2,3],["出来","chū lái","to come out",2,0,2],["地方","dì fang","place",3,3,8],["最后","zuì hòu","final; last",3,0,0],["岁","suì","years old",1,1,0],["老","lǎo","old; always",3,3,11],["其他","qí tā","other; others",3,3,0],["事情","shì qing","affair; matter; thing",2,2,3],["行","xíng","OK; to be fine",3,0,0],["比赛","bǐ sài","match; competition",3,3,4],["然后","rán hòu","then; after that; afterwards",3,3,10],["条","tiáo","measure word for long things",2,3,3],["担心","dān xīn","to worry",3,3,4],["号","hào","number; day of the month; size",1,2,0],["朋友","péng you","friend",1,1,0],["住","zhù","to live; to dwell",1,1,0],["放","fàng","to put; to place",3,3,10],["拿","ná","to take; to hold",2,3,2],["高","gāo","high; tall",2,2,1],["件","jiàn","measure word for clothes, matters",1,2,0],["正","zhèng","just now; exactly",2,0,0],["为什么","wèi shén me","why?; for what reason?",2,3,0],["先","xiān","first",3,3,10],["或","huò","or",3,0,0],["得到","dé dào","to get; to obtain",3,0,0],["张","zhāng","measure word for flat things",3,2,10],["关系","guān xi","relationship; connection",3,3,11],["出现","chū xiàn","to appear; to arise",0,3,10],["那些","nà xiē","those",1,0,0],["头","tóu","head",2,0,1],["准备","zhǔn bèi","to prepare; to plan to",2,2,3],["水","shuǐ","water; river",1,1,0],["总","zǒng","always; overall",3,0,0],["了解","liǎo jiě","to know well; to find out about",3,3,6],["进","jìn","to enter",2,2,2],["每","měi","each; every",2,2,1],["写","xiě","to write",1,1,0],["周","zhōu","week",2,0,0],["过去","guò qù","to go over; the past",2,3,2],["参加","cān jiā","to participate; to take part",3,3,7],["国家","guó jiā","country; nation; state",3,3,8],["您","nín","you (polite)",1,2,0],["电话","diàn huà","telephone; phone call",1,0,0],["安全","ān quán","safe; secure; safety",3,0,4],["决定","jué dìng","to decide (to do something); to resolve",3,3,7],["女","nǚ","female; woman",1,0,0],["送","sòng","to give (a gift); to deliver; to see off",2,2,1],["分","fēn","minute; point; cent",1,3,0],["选择","xuǎn zé","to select; to pick",3,3,5],["只有","zhǐ yǒu","only have ...; there is only ...",3,0,0],["笑","xiào","to smile; to laugh",2,2,1],["或者","huò zhě","or (in statements)",3,3,0],["女人","nǚ rén","woman",3,2,11],["不错","bú cuò","not bad; pretty good",2,0,3],["小时","xiǎo shí","hour",1,2,0],["受","shòu","to receive; to suffer",3,0,0],["机会","jī huì","opportunity; chance",3,3,7],["有些","yǒu xiē","some; somewhat",1,0,0],["日","rì","sun; day",1,1,0],["帮","bāng","to help; to assist",2,0,1],["完","wán","to finish",2,2,0],["别人","bié ren","other people",3,3,11],["站","zhàn","station; to stand",2,3,2],["发","fā","to send; to give out",3,0,7],["使","shǐ","to make; to cause",0,3,0],["可是","kě shì","but; however",3,0,0],["其实","qí shí","actually; in fact",3,3,11],["以后","yǐ hòu","after; later",3,3,9],["路","lù","road; journey",2,2,2],["要求","yāo qiú","to request; to require",3,3,6],["玩","wán","to play; to have fun",1,2,0],["男人","nán rén","man",3,2,11],["信","xìn","letter; mail",3,3,7],["正在","zhèng zài","in the middle of doing",1,2,0],["门","mén","gate; door",2,2,2],["当然","dāng rán","of course",3,3,11],["接","jiē","to pick up; to answer (a call)",3,3,7],["喝","hē","to drink",1,1,0],["学校","xué xiào","school",1,1,0],["穿","chuān","to wear; to put on",1,2,0],["相信","xiāng xìn","to believe",3,3,7],["坐","zuò","to sit; to take a seat",1,1,0],["花","huā","flower; to spend (money, time)",2,3,3],["刚","gāng","just (a moment ago)",3,0,0],["虽然","suī rán","although; even though",2,3,0],["早","zǎo","early; morning",1,0,0],["只要","zhǐ yào","as long as",3,0,0],["们","men","plural marker for people",1,0,0],["不同","bù tóng","different; distinct",3,0,0],["解决","jiě jué","to solve; to resolve; to settle (a problem)",3,3,7],["认识","rèn shi","to know; to recognize",1,1,0],["干","gàn","to do; dry (gān)",3,0,9],["睡","shuì","to sleep; to lie down",1,0,0],["分钟","fēn zhōng","minute",1,1,0],["明天","míng tiān","tomorrow",1,1,0],["关于","guān yú","about; regarding",3,3,7],["回来","huí lai","to return; to come back",2,0,2],["四","sì","four; 4",1,1,0],["块","kuài","yuan (spoken); piece",1,1,0],["完成","wán chéng","to complete; to accomplish",3,3,7],["外","wài","outside; foreign",1,2,0],["结束","jié shù","to end; to finish",3,3,7],["帮助","bāng zhù","to help; help",3,2,7],["变","biàn","to change; to become different",3,0,9],["晚上","wǎn shang","evening; night",1,2,0],["加","jiā","to add; plus",3,0,7],["努力","nǔ lì","to make an effort; to try hard; to strive",3,3,4],["有关","yǒu guān","related to",3,0,7],["球","qiú","ball; sphere",2,0,1],["谢谢","xiè xie","to thank; thanks",1,1,0],["学","xué","to learn; to study",1,0,0],["以前","yǐ qián","before; formerly",3,3,9],["多少","duō shao","how many; how much",1,1,0],["妈妈","mā ma","mama; mommy",1,1,0],["错","cuò","wrong; mistake",2,2,0],["少","shǎo","few; little",1,1,0],["办法","bàn fǎ","means; method",3,3,7],["特别","tè bié","especially; special",3,3,9],["别的","bié de","else; other",3,0,0],["难","nán","difficult",3,3,6],["电影","diàn yǐng","movie; film",1,1,0],["间","jiān","measure word for rooms; between",2,0,2],["哪","nǎ","which",1,1,0],["注意","zhù yì","to pay attention to",3,3,4],["跑","pǎo","to run",2,0,1],["讲","jiǎng","to speak; to explain",3,3,6],["昨天","zuó tiān","yesterday",1,1,0],["万","wàn","ten thousand",2,3,3],["离开","lí kāi","to depart; to leave",3,3,8],["晚","wǎn","evening; night",1,0,0],["书","shū","book",1,1,0],["五","wǔ","five; 5",1,1,0],["以为","yǐ wéi","to think (wrongly)",3,3,7],["越","yuè","more (越…越… the more… the more…)",3,3,9],["方法","fāng fǎ","method; way",3,0,6],["声","shēng","sound; voice",3,0,4],["先生","xiān sheng","Mr.; sir; husband",1,1,0],["男","nán","male",1,0,0],["动","dòng","to move",2,0,0],["卖","mài","to sell",1,2,0],["选","xuǎn","to choose",3,0,5],["城市","chéng shì","city; town",3,3,8],["句","jù","sentence (measure word)",3,0,6],["影响","yǐng xiǎng","to affect; influence",3,3,6],["游戏","yóu xì","game; to play",3,3,11],["面","miàn","noodles; face; side",2,0,3],["马","mǎ","horse",3,3,9],["比较","bǐ jiào","relatively; to compare",3,3,0],["医院","yī yuàn","hospital",1,1,0],["些","xiē","some; a few",1,1,0],["最近","zuì jìn","recently; lately",3,3,9],["换","huàn","to change; to exchange",3,3,5],["狗","gǒu","dog",1,1,0],["终于","zhōng yú","finally; at last",3,3,9],["子","zǐ","child; son",3,0,0],["下来","xià lái","to come down",2,0,2],["脸","liǎn","face",3,3,4],["远","yuǎn","far",2,2,2],["口","kǒu","mouth; measure word for family members",1,3,0],["快乐","kuài lè","happy; joyful",2,2,1],["除了","chú le","besides; apart from (... also...)",3,3,0],["总是","zǒng shì","always",3,3,0],["双","shuāng","pair (measure word)",3,3,5],["来自","lái zì","to come from",3,0,8],["突然","tū rán","suddenly",3,3,9],["段","duàn","section; period (measure word)",3,3,6],["里面","lǐ miàn","inside; interior",2,0,2],["学生","xué sheng","student; schoolchild",1,1,0],["检查","jiǎn chá","to check; to examine",3,3,4],["米","mǐ","meter; rice",3,3,5],["二","èr","two; 2",1,1,0],["容易","róng yì","easy; straightforward; likely",3,3,6],["儿子","ér zi","son",1,1,0],["开心","kāi xīn","happy",3,0,11],["懂","dǒng","to understand; to comprehend",2,2,3],["卡","kǎ","card",3,0,5],["明白","míng bai","to understand; clear",3,3,6],["办","bàn","to handle; to do",3,0,7],["过来","guò lái","to come over",2,0,2],["根据","gēn jù","according to; based on",3,3,7],["记得","jì de","to remember",2,3,1],["辆","liàng","measure word for vehicles",3,3,8],["药","yào","medicine",2,2,1],["歌","gē","song; to sing",1,0,0],["刚刚","gāng gang","just recently; just a moment ago",3,0,9],["黑","hēi","black",0,2,0],["简单","jiǎn dān","simple; not complicated",3,3,6],["半","bàn","half; semi-",1,3,0],["中国","Zhōng guó","China",1,1,0],["身体","shēn tǐ","body; health",2,2,1],["店","diàn","shop; store",1,0,0],["服务","fú wù","to serve; service",3,0,5],["挺","tǐng","quite; rather",3,0,0],["好像","hǎo xiàng","as if; to seem like",3,0,11],["愿意","yuàn yì","to be willing",3,3,11],["音乐","yīn yuè","music",3,3,11],["元","yuán","yuan (currency)",1,2,0],["哪里","nǎ lǐ","where",1,0,0],["坚持","jiān chí","to persist; to keep doing",3,0,4],["包","bāo","bag; to wrap",2,3,3],["那样","nà yàng","that kind; that sort",2,0,0],["往","wǎng","towards",2,0,2],["楼","lóu","building; floor",2,3,2],["感到","gǎn dào","to feel; to sense; to perceive",3,0,11],["清楚","qīng chu","clear; distinct",3,3,6],["照片","zhào piàn","photograph; picture",3,3,8],["银行","yín háng","bank",3,3,5],["那里","nà li","there; that place",1,0,0],["故事","gù shi","story",3,3,11],["看来","kàn lái","it seems",3,0,0],["电视","diàn shì","television; TV",1,1,0],["飞","fēi","to fly",2,0,2],["介绍","jiè shào","to introduce (sb to sb); to give a presentation",2,2,1],["下午","xià wǔ","afternoon; p.m.",1,1,0],["出去","chū qù","to go out",2,0,2],["酒","jiǔ","alcohol; wine",3,0,5],["学习","xué xí","to learn; to study",1,1,0],["它们","tā men","they (things, animals)",1,0,0],["红","hóng","red",0,2,0],["欢迎","huān yíng","to welcome; welcome",3,2,11],["一般","yì bān","usually; ordinary",3,3,0],["老师","lǎo shī","teacher",1,1,0],["可爱","kě ài","adorable; cute",3,3,11],["六","liù","six; 6",1,1,0],["边","biān","side; edge",1,0,0],["新闻","xīn wén","news",3,3,7],["唱","chàng","to sing",1,0,0],["大学","dà xué","university; college",1,0,0],["眼睛","yǎn jing","eye",2,2,1],["近","jìn","near; close to",2,2,2],["怎样","zěn yàng","how; what kind",3,0,0],["病","bìng","illness; disease",1,0,0],["医生","yī shēng","doctor",1,1,0],["名字","míng zi","name",1,1,0],["收","shōu","to receive; to accept",3,0,5],["她们","tā men","they; them (for females)",1,0,0],["下去","xià qù","to go down; to descend",2,0,2],["声音","shēng yīn","voice; sound",3,3,4],["马上","mǎ shàng","at once; right away",3,3,9],["今年","jīn nián","this year",1,0,0],["变成","biàn chéng","to change into; to turn into",3,0,7],["表示","biǎo shì","to express; to show",0,3,7],["手机","shǒu jī","cell phone; mobile phone",1,2,0],["受到","shòu dào","to receive (praise, influence)",3,0,0],["忙","máng","busy",1,2,0],["发展","fā zhǎn","development; growth",3,0,7],["十","shí","ten; 10",1,1,0],["经过","jīng guò","to pass by; to go through",3,3,7],["看见","kàn jiàn","to see; to catch sight of",1,1,0],["只能","zhǐ néng","can only",3,0,0],["女儿","nǚ ér","daughter",1,1,0],["说话","shuō huà","to speak; to say",1,1,0],["历史","lì shǐ","history",3,3,6],["汽车","qì chē","car; automobile",3,0,8],["哭","kū","to cry; to weep",3,3,4],["怕","pà","to be afraid; to fear",3,0,4],["敢","gǎn","to dare",0,3,11],["爸爸","bà ba","father; dad",1,1,0],["离","lí","away from (distance)",2,2,2],["字","zì","character; word",1,1,0],["漂亮","piào liang","pretty; beautiful",1,1,0],["高兴","gāo xìng","happy; glad",1,1,0],["会议","huì yì","meeting; conference",3,3,7],["白","bái","white",0,2,0],["去年","qù nián","last year",1,2,0],["热","rè","hot",1,1,0],["试","shì","to test; to try",3,0,0],["经常","jīng cháng","frequently; constantly; regularly",2,3,0],["睡觉","shuì jiào","to go to bed; to sleep",1,1,0],["电脑","diàn nǎo","computer",1,1,0],["面前","miàn qián","in front of; facing",3,0,0],["节目","jié mù","program; item (on a program)",3,3,11],["低","dī","low",0,3,9],["健康","jiàn kāng","health; healthy",3,3,4],["作用","zuò yòng","effect; function",0,3,7],["票","piào","ticket",2,2,2],["西","xī","west",3,3,8],["床","chuáng","bed",2,0,1],["第","dì","prefix for ordinals (第一 = first)",1,0,0],["差","chà","to be short of; poor (quality)",3,3,0],["身边","shēn biān","at one's side; on hand",3,0,0],["结婚","jié hūn","to marry; to get married",3,3,11],["短","duǎn","short; brief",3,3,5],["同意","tóng yì","to agree; to consent",3,3,7],["意思","yì si","meaning",2,2,3],["教","jiāo","to teach",2,3,3],["几乎","jī hū","almost; nearly; practically",3,3,9],["查","chá","to check; to look up",3,0,7],["读","dú","to read aloud; to study",1,1,0],["不用","bú yòng","no need to",3,0,0],["忘","wàng","to forget",2,0,1],["附近","fù jìn","nearby; neighboring; (in the) vicinity",3,3,8],["认真","rèn zhēn","conscientious; earnest",3,3,6],["脚","jiǎo","foot",3,3,4],["冷","lěng","cold",1,1,0],["电","diàn","electricity",3,0,10],["房子","fáng zi","house",3,0,10],["山","shān","mountain",3,0,9],["主要","zhǔ yào","main; principal",3,3,7],["市","shì","market; city",3,0,10],["比如","bǐ rú","for example; for instance",3,0,0],["后来","hòu lái","later; afterwards",3,0,0],["常","cháng","often",3,0,0],["嘴","zuǐ","mouth",3,0,4],["遇到","yù dào","to run into; to come across",3,3,8],["飞机","fēi jī","airplane",1,1,0],["海","hǎi","ocean; sea",3,0,9],["早上","zǎo shang","early morning",1,2,0],["跳","tiào","to jump; to hop",3,0,4],["回答","huí dá","to reply; to answer; reply",3,2,6],["年轻","nián qīng","young",3,3,11],["久","jiǔ","long (time)",3,3,9],["画","huà","to draw; picture",2,3,3],["记","jì","to remember; to write down",3,0,6],["关注","guān zhù","to pay attention to; to follow sth closely",3,0,7],["表演","biǎo yǎn","to perform; performance",3,3,7],["关","guān","to close; to turn off",3,3,10],["运动","yùn dòng","to exercise; sport",2,2,1],["牛","niú","ox; cow",3,0,5],["刚才","gāng cái","just now",3,3,9],["猫","māo","cat",1,1,0],["风","fēng","wind",3,0,9],["回去","huí qu","to return; to go back",2,0,2],["办公室","bàn gōng shì","office; business premises",3,3,7],["照","zhào","to take (a photo); to shine on",3,0,9],["收到","shōu dào","to receive",3,0,5],["环境","huán jìng","environment; circumstances",3,3,9],["方向","fāng xiàng","direction; orientation",3,0,8],["妻子","qī zi","wife",2,2,1],["鱼","yú","fish",2,2,3],["关心","guān xīn","to care about",3,3,4],["节","jié","festival; measure word for classes",3,0,11],["累","lèi","tired",2,2,1],["祝","zhù","to wish (someone well)",0,3,11],["打开","dǎ kāi","to open; to turn on",2,0,2],["层","céng","floor (of a building); layer",3,3,10],["病人","bìng rén","sick person; patient",3,0,4],["心里","xīn li","in one's heart; in one's mind",3,0,4],["肉","ròu","meat",2,0,3],["腿","tuǐ","leg",3,3,4],["打电话","dǎ diàn huà","to make a telephone call",1,1,0],["休息","xiū xi","rest; to rest",1,2,0],["街","jiē","street",3,0,8],["班","bān","team; class; grade",2,3,3],["坏","huài","bad; broken",2,3,2],["一边","yì biān","at the same time (一边…一边…); one side",3,3,0],["笔","bǐ","pen",2,0,3],["上面","shàng miàn","above; on top",2,0,2],["鞋","xié","shoe",3,3,5],["习惯","xí guàn","habit; custom",3,3,4],["变化","biàn huà","change; to change",3,3,7],["周末","zhōu mò","weekend",3,3,10],["听说","tīng shuō","to have heard that",3,0,0],["直到","zhí dào","until",3,0,8],["洗","xǐ","to wash",2,2,1],["有的","yǒu de","some (of them)",1,0,0],["后面","hòu miàn","behind; the back",2,1,2],["喂","wéi","hello (on the phone)",1,1,0],["毛","máo","hair; 0.1 yuan (spoken)",3,0,5],["忘记","wàng jì","to forget",3,3,0],["养","yǎng","to raise; to keep (a pet)",3,0,4],["船","chuán","boat; ship",3,2,8],["外面","wài miàn","outside",2,0,2],["鸡","jī","chicken",3,0,5],["房间","fáng jiān","room",1,2,0],["遍","biàn","time (from start to finish)",3,0,6],["八","bā","eight; 8",1,1,0],["怎么样","zěn me yàng","how is it; how about",1,1,0],["打算","dǎ suàn","to plan; to intend",3,3,7],["丈夫","zhàng fu","husband",2,2,1],["左","zuǒ","left",2,0,2],["室","shì","room",3,0,10],["极","jí","extremely (…极了)",3,3,9],["咱们","zán men","we (including you)",3,0,11],["小心","xiǎo xīn","to be careful; to take care",3,3,4],["七","qī","seven; 7",1,1,0],["怎么办","zěn me bàn","what to do",3,0,0],["举行","jǔ xíng","to hold (a meeting, ceremony etc)",0,3,0],["动物","dòng wù","animal",3,3,9],["不行","bù xíng","not OK; won't work",3,0,0],["菜","cài","dish (type of food); vegetable",1,1,0],["下面","xià miàn","below; underneath",2,0,2],["衣服","yī fu","clothes",1,1,0],["饿","è","hungry",3,3,4],["右","yòu","right (side)",2,0,2],["树","shù","tree",3,3,9],["水平","shuǐ píng","level; standard",3,3,6],["上班","shàng bān","to go to work; to be on duty",1,2,0],["借","jiè","to lend; to borrow",3,3,10],["生日","shēng rì","birthday",2,2,1],["东","dōng","east",3,3,8],["姐姐","jiě jie","older sister",1,2,0],["课","kè","lesson; class",1,2,0],["国","guó","country; nation; state",1,0,0],["饭","fàn","cooked rice; meal",1,0,0],["头发","tóu fa","hair (on the head)",3,3,4],["封","fēng","measure word for letters",3,0,10],["害怕","hài pà","to be afraid; to be scared",3,3,4],["一半","yí bàn","half",1,0,0],["家人","jiā rén","family member",1,0,0],["有时","yǒu shí","sometimes; now and then",2,0,0],["词","cí","word",2,0,3],["小姐","xiǎo jie","young lady; miss",0,1,0],["对不起","duì bu qǐ","sorry",1,1,0],["季","jì","season",3,0,9],["鸟","niǎo","bird",2,3,1],["大概","dà gài","roughly; probably",3,0,7],["蓝","lán","blue",3,3,5],["纸","zhǐ","paper",3,0,10],["进去","jìn qù","to go in",2,0,2],["照顾","zhào gù","to take care of",3,3,4],["文化","wén huà","culture; civilization",3,3,11],["急","jí","urgent; anxious",3,0,4],["疼","téng","to hurt; painful",2,3,1],["哥哥","gē ge","older brother",1,2,0],["丢","diū","to lose; to throw",3,0,5],["奇怪","qí guài","strange; odd",3,3,11],["路上","lù shang","on the road; on a journey",2,0,2],["礼物","lǐ wù","gift; present",3,3,5],["天气","tiān qì","weather",1,1,9],["酒店","jiǔ diàn","hotel",2,0,2],["咖啡","kā fēi","coffee (loanword)",2,2,3],["最好","zuì hǎo","best; had better",3,0,10],["南","nán","south",3,3,8],["出发","chū fā","to set off; to start (on a journey)",3,0,8],["考试","kǎo shì","to take an exam; exam",2,2,3],["提高","tí gāo","to raise; to increase",3,3,6],["千","qiān","thousand",1,2,0],["满意","mǎn yì","satisfied; pleased",3,3,7],["慢","màn","slow",2,2,2],["旧","jiù","old; used (things)",3,3,5],["前面","qián miàn","ahead; in front",2,1,2],["司机","sī jī","driver",3,3,8],["黄","huáng","yellow",0,3,5],["旁边","páng biān","side; adjacent place",2,2,2],["同学","tóng xué","classmate",1,1,0],["北","běi","north",3,0,8],["好多","hǎo duō","many; quite a lot",3,0,0],["经理","jīng lǐ","manager",3,3,7],["兴趣","xìng qù","interest",3,3,11],["帮忙","bāng máng","to help; to lend a hand",2,3,1],["进来","jìn lái","to come in",2,0,2],["员","yuán","member; person in a job",3,0,0],["电子","diàn zǐ","electronic",0,3,7],["见面","jiàn miàn","to meet; to see each other",3,3,11],["好看","hǎo kàn","good-looking; nice-looking",1,0,0],["颜色","yán sè","color",2,2,3],["成绩","chéng jì","grades; results",3,3,6],["中间","zhōng jiān","the middle; between",3,3,10],["女生","nǚ shēng","girl; female student",3,0,6],["茶","chá","tea",1,1,0],["聪明","cōng ming","intelligent; clever",3,3,6],["地点","dì diǎn","place; site",3,0,7],["雨","yǔ","rain",1,0,0],["多么","duō me","how (…!)",0,3,0],["语言","yǔ yán","language",3,0,6],["星期","xīng qī","week",1,1,0],["网站","wǎng zhàn","website",3,0,7],["雪","xuě","snow",1,2,0],["灯","dēng","lamp; light",3,3,10],["太阳","tài yáng","sun",3,3,9],["方便","fāng biàn","convenient",3,3,10],["爬","pá","to crawl; to climb",3,0,4],["差不多","chà bu duō","almost; nearly",3,0,7],["高中","gāo zhōng","senior high school",2,0,3],["考","kǎo","to take an exam; to test",2,0,3],["冰","bīng","ice",3,0,5],["糖","táng","sugar; sweets",3,3,5],["九","jiǔ","nine; 9",1,1,0],["以下","yǐ xià","below; the following",3,0,0],["妹妹","mèi mei","younger sister",1,2,0],["合适","hé shì","suitable; fitting",3,0,5],["号码","hào mǎ","number",3,0,7],["相同","xiāng tóng","identical; same",0,3,11],["出生","chū shēng","to be born",3,0,11],["生气","shēng qì","to get angry; to take offense",3,3,11],["以上","yǐ shàng","above; more than",3,0,0],["名单","míng dān","list of names",3,0,7],["上去","shàng qù","to go up",2,0,2],["公园","gōng yuán","park",3,3,9],["红色","hóng sè","red",2,0,3],["热情","rè qíng","warm; enthusiastic",3,3,11],["女士","nǚ shì","lady; madam",1,0,0],["游","yóu","to swim; to tour",2,0,1],["到处","dào chù","everywhere",3,0,8],["上午","shàng wǔ","morning",1,1,0],["一会儿","yí huìr","a little while",2,3,0],["的话","de huà","if (coming after a conditional clause)",3,0,0],["骑","qí","to ride (a bike, horse)",3,3,8],["报纸","bào zhǐ","newspaper",3,2,7],["贵","guì","expensive",1,2,0],["河","hé","river",3,3,9],["搬","bān","to move; to carry",3,3,10],["练","liàn","to practice; to train",3,0,6],["聊","liáo","to chat",3,0,11],["机场","jī chǎng","airport",2,2,2],["踢","tī","to kick; to play",2,2,1],["同事","tóng shì","colleague; co-worker",3,3,7],["舒服","shū fu","comfortable; feeling well",2,3,1],["体育","tǐ yù","sports; physical education",3,3,4],["黑色","hēi sè","black",2,0,3],["大人","dà ren","adult; grownup",3,0,11],["角","jiǎo","0.1 yuan; corner; angle",3,3,5],["绿色","lǜ sè","green",2,0,3],["老人","lǎo rén","old man or woman; the elderly",3,0,11],["胖","pàng","fat; chubby",3,3,4],["页","yè","page",3,0,6],["那边","nà bian","over there",1,0,0],["不见","bú jiàn","to be gone; to not see",3,0,0],["弟弟","dì di","younger brother",1,2,0],["干净","gān jìng","clean; neat",3,3,4],["百","bǎi","hundred",1,2,0],["放心","fàng xīn","to not worry; to feel relieved",3,3,4],["草","cǎo","grass; straw",3,3,9],["甜","tián","sweet",3,3,5],["网上","wǎng shàng","online",2,0,2],["好吃","hǎo chī","tasty; delicious",1,2,0],["明年","míng nián","next year",1,0,0],["再见","zài jiàn","goodbye",1,1,0],["安静","ān jìng","quiet; peaceful",3,3,10],["牙","yá","tooth",3,0,4],["这儿","zhèr","here",1,0,0],["哪儿","nǎr","where",1,0,0],["旅游","lǚ yóu","to travel; tourism",2,2,2],["足球","zú qiú","football (soccer)",2,0,1],["苹果","píng guǒ","apple",1,1,0],["羊","yáng","sheep; goat",3,0,5],["作业","zuò yè","homework",3,3,6],["瘦","shòu","thin",3,3,4],["中午","zhōng wǔ","noon; midday",1,1,0],["绿","lǜ","green",0,3,5],["啤酒","pí jiǔ","beer (loanword)",3,3,5],["白色","bái sè","white",2,0,3],["起床","qǐ chuáng","to get out of bed; to get up",1,2,0],["蛋糕","dàn gāo","cake",3,3,5],["新鲜","xīn xiān","fresh",3,3,5],["开车","kāi chē","to drive a car",1,0,0],["出租车","chū zū chē","taxi",1,1,0],["题","tí","question (in a test); topic",2,2,3],["难过","nán guò","sad",3,3,4],["不久","bù jiǔ","not long (after); before too long",3,0,9],["客人","kè rén","visitor; guest",3,3,5],["门口","mén kǒu","doorway; gate",2,0,2],["常常","cháng cháng","frequently; often",3,0,0],["这边","zhè biān","this side; here",1,0,0],["平时","píng shí","usually; in normal times",3,0,9],["男生","nán shēng","boy; male student",3,0,6],["火车","huǒ chē","train",1,0,0],["不好意思","bù hǎo yì si","excuse me; sorry; embarrassed",2,0,3],["奶奶","nǎi nai","grandmother (father's side)",2,3,1],["便宜","pián yi","cheap",1,2,0],["碗","wǎn","bowl",3,3,5],["唱歌","chàng gē","to sing a song",0,2,1],["懂得","dǒng de","to understand; to know; to comprehend",3,0,0],["右边","yòu bian","right side; right, to the right",2,2,2],["好久","hǎo jiǔ","quite a while",3,0,9],["夏天","xià tiān","summer",3,0,9],["上学","shàng xué","to go to school; to attend school",1,0,0],["有意思","yǒu yì si","interesting; meaningful",2,0,3],["牛奶","niú nǎi","cow's milk",1,2,0],["出门","chū mén","to go out; to leave home",2,0,2],["女朋友","nǚ péng you","girlfriend",1,0,0],["以外","yǐ wài","apart from; other than",3,0,8],["数学","shù xué","mathematics",3,3,6],["上课","shàng kè","to go to class; to attend class",1,0,0],["地铁","dì tiě","subway; metro",2,3,2],["刷","shuā","to brush; to swipe (a card)",3,3,4],["小时候","xiǎo shí hou","in one's childhood",2,0,1],["厨房","chú fáng","kitchen",0,3,5],["练习","liàn xí","to practice; exercise",3,3,6],["爷爷","yé ye","grandfather (father's side)",2,3,1],["听见","tīng jiàn","to hear",1,0,0],["上来","shàng lái","to come up; to approach",2,0,2],["新年","xīn nián","New Year",3,0,11],["男朋友","nán péng you","boyfriend",1,0,0],["运动员","yùn dòng yuán","athlete",3,0,4],["姐妹","jiě mèi","sisters; siblings",3,0,0],["南方","nán fāng","south; the southern part of the country",3,0,8],["下班","xià bān","to finish work; to get off work",1,0,0],["尝","cháng","to taste; to try",3,0,5],["对话","duì huà","to talk (with sb); dialogue; conversation",3,0,6],["水果","shuǐ guǒ","fruit",1,1,0],["读书","dú shū","to read a book; to study",1,0,0],["冬天","dōng tiān","winter",3,0,9],["云","yún","cloud",0,3,9],["邻居","lín jū","neighbor; next door",3,3,10],["分开","fēn kāi","to separate; to part",3,0,0],["校长","xiào zhǎng","school principal; headteacher",3,3,6],["自行车","zì xíng chē","bicycle; bike",3,2,8],["相机","xiàng jī","camera",3,0,8],["花园","huā yuán","garden",3,3,9],["遇见","yù jiàn","to meet",3,0,8],["那儿","nàr","there",1,0,0],["夫妻","fū qī","husband and wife; married couple",3,0,11],["耳朵","ěr duo","ear",3,3,4],["饮料","yǐn liào","drink; beverage",3,0,5],["节日","jié rì","holiday; festival",3,3,11],["商店","shāng diàn","store; shop",1,1,0],["鼻子","bí zi","nose",0,3,4],["鸡蛋","jī dàn","(chicken) egg; hen's egg",1,2,0],["叔叔","shū shu","uncle (father's younger brother)",3,3,11],["洗澡","xǐ zǎo","to bathe; to take a shower",3,3,4],["没关系","méi guān xi","it doesn't matter",1,1,0],["地图","dì tú","map",3,3,8],["帽子","mào zi","hat; cap",0,3,5],["姓","xìng","family name; to be surnamed",2,2,1],["篮球","lán qiú","basketball",2,0,1],["街道","jiē dào","street; subdistrict",0,3,8],["晚会","wǎn huì","evening party",3,0,11],["感冒","gǎn mào","to catch a cold; a cold",3,3,4],["零","líng","zero",1,1,0],["桌子","zhuō zi","table; desk",1,1,0],["大小","dà xiǎo","size",3,0,5],["白天","bái tiān","daytime; during the day",1,0,0],["迟到","chí dào","to arrive late",3,3,6],["请问","qǐng wèn","Excuse me, may I ask...?",1,0,0],["得分","dé fēn","to score",3,0,4],["游泳","yóu yǒng","swimming; to swim",2,2,1],["哪些","nǎ xiē","which ones",1,0,0],["刻","kè","quarter of an hour",3,3,8],["锻炼","duàn liàn","to work out; to exercise",3,3,4],["裤子","kù zi","trousers; pants",2,3,3],["拍照","pāi zhào","to take a picture",3,0,8],["晚饭","wǎn fàn","evening meal; dinner",1,0,0],["小学","xiǎo xué","elementary school; primary school",1,0,0],["夏","xià","summer",0,3,9],["沙发","shā fā","sofa",3,0,10],["图书馆","tú shū guǎn","library",3,3,6],["名人","míng rén","celebrity",3,0,11],["电梯","diàn tī","elevator",3,3,10],["刮","guā","to blow (wind); to shave",3,3,9],["跳舞","tiào wǔ","to dance",2,2,1],["笔记本","bǐ jì běn","notebook; laptop",3,0,6],["矮","ǎi","short (height)",3,3,4],["信用卡","xìn yòng kǎ","credit card",3,0,5],["邮件","yóu jiàn","mail; email",3,0,7],["饭店","fàn diàn","restaurant; hotel",1,0,0],["眼镜","yǎn jìng","glasses",0,3,4],["中学","zhōng xué","middle school",1,0,0],["阴","yīn","overcast (weather); cloudy",2,2,2],["上网","shàng wǎng","to go online; to connect to the Internet",2,3,2],["春","chūn","spring",0,3,9],["商场","shāng chǎng","shopping mall; shopping center",2,0,3],["面包","miàn bāo","bread",1,3,0],["外国","wài guó","foreign (country)",2,0,2],["不但","bú dàn","not only",3,0,11],["冰箱","bīng xiāng","refrigerator",3,3,5],["黄色","huáng sè","yellow",3,0,5],["喜爱","xǐ ài","to like; to love",3,0,11],["姓名","xìng míng","full name",2,0,1],["屋子","wū zi","house; room",3,0,10],["校园","xiào yuán","campus",3,0,6],["生病","shēng bìng","to fall ill",1,2,0],["好听","hǎo tīng","pleasant to hear",1,0,0],["阿姨","ā yí","aunt; auntie",3,3,11],["爱人","ài ren","spouse",3,0,11],["西方","xī fāng","the West; west",3,0,8],["开会","kāi huì","to hold a meeting; to attend a meeting",3,0,7],["春天","chūn tiān","spring (season)",3,0,9],["大学生","dà xué shēng","university student; college student",1,0,0],["超市","chāo shì","supermarket (abbr. for 超级市场)",1,3,0],["球场","qiú chǎng","stadium; sports ground",3,0,4],["着急","zháo jí","anxious; worried",3,3,4],["住院","zhù yuàn","to be in hospital; to be hospitalized",3,0,4],["椅子","yǐ zi","chair",1,1,0],["车站","chē zhàn","rail station; bus stop",2,0,2],["走路","zǒu lù","to walk; to go on foot",2,0,2],["小朋友","xiǎo péng yǒu","child; kid",1,0,0],["假期","jià qī","vacation",3,0,10],["游客","yóu kè","traveler; tourist",3,0,8],["左边","zuǒ bian","left; the left side",2,2,2],["扫","sǎo","to sweep; to scan",3,0,10],["脏","zāng","dirty",3,0,4],["从小","cóng xiǎo","from childhood; from a young age",2,0,1],["季节","jì jié","season",3,3,9],["饱","bǎo","full (from eating)",3,3,4],["空调","kōng tiáo","air conditioner",3,3,10],["一共","yí gòng","altogether",3,3,5],["月亮","yuè liang","moon",3,3,9],["公斤","gōng jīn","kilogram (kg)",3,2,5],["北京","Běi jīng","Beijing",0,1,0],["有用","yǒu yòng","useful",3,0,10],["园","yuán","garden; park",3,0,10],["北方","běi fāng","the north",3,3,8],["行李","xíng li","luggage",3,0,8],["爱好","ài hào","hobby; interest",2,3,1],["午饭","wǔ fàn","lunch",1,0,0],["衬衫","chèn shān","shirt",3,3,5],["宾馆","bīn guǎn","hotel; guesthouse",3,3,8],["教室","jiào shì","classroom",2,2,3],["马路","mǎ lù","street; road",3,0,8],["快要","kuài yào","about to; almost",2,0,2],["东方","dōng fāng","the East; east",3,0,8],["门票","mén piào","ticket (for theater, cinema etc)",2,0,2],["常见","cháng jiàn","commonly seen; common",3,0,0],["楼梯","lóu tī","stair; staircase",3,0,10],["机票","jī piào","air ticket; passenger ticket",2,0,2],["身高","shēn gāo","(a person's) height",3,0,4],["冬","dōng","winter",0,3,9],["起飞","qǐ fēi","to take off",3,0,8],["网球","wǎng qiú","tennis; tennis ball",3,0,4],["裙子","qún zi","skirt",3,3,5],["香蕉","xiāng jiāo","banana",3,3,5],["做饭","zuò fàn","to prepare a meal; to cook",1,0,0],["服务员","fú wù yuán","waiter; waitress",0,2,0],["秋","qiū","autumn",0,3,9],["下雨","xià yǔ","to rain",1,1,0],["大衣","dà yī","overcoat; topcoat",3,0,5],["发烧","fā shāo","to have a high temperature; to have a fever",3,3,4],["箱子","xiāng zi","suitcase; box",3,0,8],["学期","xué qī","term; semester",3,0,6],["路边","lù biān","curb; roadside; wayside",3,0,8],["难题","nán tí","hard problem",3,0,6],["伞","sǎn","umbrella",3,3,9],["杯子","bēi zi","cup; glass",1,1,0],["放假","fàng jià","to have a holiday or vacation",3,0,10],["手表","shǒu biǎo","wristwatch",2,2,1],["路口","lù kǒu","crossing; intersection",3,0,8],["有名","yǒu míng","famous; well-known",3,3,11],["打扫","dǎ sǎo","to clean; to sweep",3,3,10],["东北","dōng běi","northeast",3,0,8],["葡萄","pú tao","grape",0,3,5],["中文","Zhōng wén","Chinese language",1,0,0],["瓶子","píng zi","bottle",3,0,5],["早饭","zǎo fàn","breakfast",1,0,0],["复习","fù xí","to review; revision",3,3,6],["一点儿","yì diǎnr","a little; a bit",1,0,0],["小区","xiǎo qū","residential compound",3,0,10],["出国","chū guó","to go abroad; to leave the country",2,0,2],["秋天","qiū tiān","autumn",3,0,9],["熊猫","xióng māo","panda",0,3,9],["护照","hù zhào","passport",3,3,8],["书店","shū diàn","bookstore",1,0,0],["耳机","ěr jī","headphones; earphones",3,0,10],["跑步","pǎo bù","to run; to jog",2,2,1],["初中","chū zhōng","junior high school (abbr. for 初级中学)",3,0,6],["放学","fàng xué","to finish school for the day",3,0,6],["画家","huà jiā","painter",3,0,11],["西南","xī nán","southwest",3,0,8],["西北","xī běi","northwest",3,0,8],["火车站","huǒ chē zhàn","train station",0,1,8],["卫生间","wèi shēng jiān","bathroom; toilet",3,0,10],["出院","chū yuàn","to leave hospital; to be discharged from hospital",3,0,4],["半天","bàn tiān","half a day; a long time",3,0,9],["体育馆","tǐ yù guǎn","gym; gymnasium",3,0,4],["上衣","shàng yī","jacket; upper outer garment",3,0,5],["菜单","cài dān","menu",3,3,5],["星期天","Xīng qī tiān","Sunday",1,0,0],["年级","nián jí","grade; school year",3,3,6],["看病","kàn bìng","to visit a doctor; to see a patient",1,0,0],["果汁","guǒ zhī","fruit juice",0,3,5],["搬家","bān jiā","to move house",3,0,10],["笔记","bǐ jì","notes",3,0,6],["外地","wài dì","other parts of the country",3,0,8],["电影院","diàn yǐng yuàn","cinema; movie theater",1,0,0],["休假","xiū jià","to take a vacation",3,0,10],["前天","qián tiān","the day before yesterday",3,0,9],["斤","jīn","jin (500 g)",3,0,5],["过节","guò jié","to celebrate a festival",3,0,11],["邮箱","yóu xiāng","mailbox; email inbox",3,0,7],["晚点","wǎn diǎn","late; delayed",3,0,8],["面条","miàn tiáo","noodles",0,3,5],["照相","zhào xiàng","to take a photograph",3,0,8],["动物园","dòng wù yuán","zoo",3,0,9],["盘子","pán zi","plate",3,3,5],["草地","cǎo dì","lawn; meadow",3,0,9],["药店","yào diàn","pharmacy",2,0,3],["西瓜","xī guā","watermelon",3,2,5],["铅笔","qiān bǐ","(lead) pencil",3,3,6],["认得","rèn de","to recognize; to remember sth (or sb) on seeing it",3,0,0],["关机","guān jī","to switch off (a device)",3,0,7],["短裤","duǎn kù","short pants; shorts",3,0,5],["晴","qíng","clear; fine (weather)",2,2,2],["后天","hòu tiān","the day after tomorrow",3,0,9],["渴","kě","thirsty",3,3,4],["常用","cháng yòng","commonly used",3,0,6],["洗手间","xǐ shǒu jiān","toilet; lavatory",2,3,1],["下课","xià kè","to finish class; to get out of class",1,0,0],["请客","qǐng kè","to treat someone (to a meal)",3,0,5],["请假","qǐng jià","to ask for leave",3,0,6],["开学","kāi xué","to start the school term",2,0,3],["米饭","mǐ fàn","(cooked) rice",1,1,0],["洗衣机","xǐ yī jī","washing machine; washer",3,0,10],["词语","cí yǔ","words and phrases",0,3,6],["句子","jù zi","sentence",3,3,6],["照相机","zhào xiàng jī","camera",0,3,8],["班级","bān jí","class (group of students); grade (in school)",3,0,6],["筷子","kuài zi","chopsticks",3,3,5],["东南","dōng nán","southeast",3,0,8],["个子","gè zi","height; stature",2,0,1],["难看","nán kàn","ugly; unsightly",3,0,11],["外语","wài yǔ","foreign language",3,0,6],["有点儿","yǒu diǎnr","a bit; rather (often negative)",1,0,0],["没意思","méi yì si","boring; of no interest",2,0,3],["羊肉","yáng ròu","lamb; mutton",0,2,0],["一块儿","yí kuàir","together",3,0,0],["感兴趣","gǎn xìng qù","to be interested",3,0,11],["运动会","yùn dòng huì","sports competition",3,0,4],["开花","kāi huā","to bloom",3,0,9],["饺子","jiǎo zi","dumpling; pot-sticker",1,0,0],["书包","shū bāo","schoolbag; satchel",2,0,3],["四季","sì jì","the four seasons",3,0,9],["小学生","xiǎo xué shēng","primary school student; schoolchild",1,0,0],["外边","wài bian","outside",1,0,0],["中学生","zhōng xué shēng","middle-school student; high school student",1,0,0],["开机","kāi jī","to switch on (a device)",3,0,7],["本子","běn zi","book; notebook",2,0,3],["牙刷","yá shuā","toothbrush",3,0,4],["星期日","Xīng qī rì","Sunday",1,0,0],["课本","kè běn","textbook",3,0,6],["矿泉水","kuàng quán shuǐ","mineral water",3,0,5],["做客","zuò kè","to be a guest or visitor",3,0,5],["汉语","Hàn yǔ","Chinese language",1,1,0],["公共汽车","gōng gòng qì chē","bus",0,2,0],["字典","zì diǎn","character dictionary",3,3,6],["工作日","gōng zuò rì","workday; working day",3,0,7],["过年","guò nián","to celebrate the Chinese New Year",2,0,3],["普通话","pǔ tōng huà","Mandarin",0,3,6],["爬山","pá shān","to climb a mountain; to hike",0,3,4],["黑板","hēi bǎn","blackboard",3,3,6],["绿茶","lǜ chá","green tea",2,0,3],["留学","liú xué","to study abroad",3,0,6],["勺子","sháo zi","spoon",3,0,5],["打车","dǎ chē","to take a taxi",2,0,2],["外卖","wài mài","takeaway food; delivery",3,0,5],["方便面","fāng biàn miàn","instant noodles",3,0,5],["包子","bāo zi","bao (steamed stuffed bun)",1,0,0],["饭馆","fàn guǎn","restaurant",2,1,3],["行李箱","xíng li xiāng","suitcase",0,3,8],["不客气","bú kè qi","you're welcome",1,1,0],["羽毛球","yǔ máo qiú","badminton",3,0,4],["难听","nán tīng","unpleasant to hear",3,0,11],["女孩儿","nǚ háir","girl",2,0,1],["前年","qián nián","the year before last",3,0,9],["词典","cí diǎn","dictionary",3,0,6],["凉快","liáng kuai","pleasantly cool",3,0,9],["汉字","hàn zì","Chinese character",1,0,6],["奶茶","nǎi chá","milk tea",2,0,3],["红茶","hóng chá","black tea",2,0,3],["大熊猫","dà xióng māo","giant panda",3,0,9],["好玩儿","hǎo wánr","fun; amusing",1,0,0],["雨衣","yǔ yī","raincoat",3,0,9],["留学生","liú xué shēng","international student",3,0,6],["高铁","gāo tiě","high speed rail",3,0,8],["小孩儿","xiǎo háir","child",2,0,1],["课文","kè wén","lesson text",3,0,6],["后年","hòu nián","the year after next",3,0,9],["聊天儿","liáo tiānr","to chat",3,0,11],["面条儿","miàn tiáor","noodles",1,0,0],["公交车","gōng jiāo chē","bus",2,0,2],["男孩儿","nán háir","boy",2,0,1],["银行卡","yín háng kǎ","bank card; ATM card",3,0,5],["打篮球","dǎ lán qiú","to play basketball",0,2,0]];</script>
+<script>
+/* Starter content: grammar (two points a week), one reading, one dialogue, one short mock.
+   Everything else arrives through the Content page as JSON in the same shapes. */
+const G = (t, use, pat, zh, py, en) => ({ t, use, pat, zh, py, en });
+const GRAMMAR = [
+  G('了 for completed actions', 'The action is done. It is not simply a past tense.', 'Verb + 了 + object', '我买了三本书。', 'Wǒ mǎi le sān běn shū.', 'I bought three books.'),
+  G('过 for experience', 'You have done it at least once before.', 'Verb + 过', '我去过北京。', 'Wǒ qù guo Běijīng.', 'I have been to Beijing.'),
+  G('比 to compare', 'Never put 很 before the adjective.', 'A + 比 + B + adjective', '今天比昨天冷。', 'Jīntiān bǐ zuótiān lěng.', 'Today is colder than yesterday.'),
+  G('正在 and 着', '正在 is an action in progress. 着 is a state that continues.', '正在 + verb / verb + 着', '他正在打电话，门开着。', 'Tā zhèngzài dǎ diànhuà, mén kāi zhe.', 'He is on the phone, and the door is open.'),
+  G('得 to say how well', 'Describes how an action is done.', 'Verb + 得 + adjective', '她说得很快。', 'Tā shuō de hěn kuài.', 'She speaks fast.'),
+  G('因为…所以…', 'Cause, then result. Chinese keeps both words.', '因为 + cause,所以 + result', '因为下雨，所以我没去。', 'Yīnwèi xià yǔ, suǒyǐ wǒ méi qù.', 'I did not go because it rained.'),
+  G('虽然…但是…', 'Although A, B. Keep 但是 in the second half.', '虽然 + A,但是 + B', '虽然很累，但是我很高兴。', 'Suīrán hěn lèi, dànshì wǒ hěn gāoxìng.', 'I am tired, but I am happy.'),
+  G('离 and 从…到…', '离 is distance between two places. 从…到… is a range.', 'A + 离 + B + 远/近', '我家离公司很近。', 'Wǒ jiā lí gōngsī hěn jìn.', 'My home is close to the office.'),
+  G('快要…了', 'Something is about to happen.', '快要 + verb + 了', '电影快要开始了。', 'Diànyǐng kuàiyào kāishǐ le.', 'The film is about to start.'),
+  G('是…的', 'Stresses when, where or how a past event happened.', '是 + detail + verb + 的', '我是坐飞机来的。', 'Wǒ shì zuò fēijī lái de.', 'I came by plane.'),
+  G('Result complements', 'A second word shows the result: 完 finished, 见 perceived, 好 ready, 懂 understood.', 'Verb + 完 / 见 / 好 / 懂', '作业我写完了。', 'Zuòyè wǒ xiě wán le.', 'I have finished my homework.'),
+  G('Direction complements', '来 moves towards the speaker, 去 moves away.', 'Verb + 上/下/进/出/回 + 来/去', '他跑进来了。', 'Tā pǎo jìnlái le.', 'He ran in (towards me).'),
+  G('把 sentences', 'What you did to a specific thing. The verb needs something after it.', 'Subject + 把 + object + verb + result', '请把门关上。', 'Qǐng bǎ mén guānshàng.', 'Please close the door.'),
+  G('被 passive', 'The subject receives the action, often something unwelcome.', 'Subject + 被 + (doer) + verb + result', '蛋糕被弟弟吃了。', 'Dàngāo bèi dìdi chī le.', 'The cake was eaten by my younger brother.'),
+  G('越来越… and 越…越…', 'More and more; the more A, the more B.', '越来越 + adjective / 越 A 越 B', '天气越来越热了。', 'Tiānqì yuèláiyuè rè le.', 'The weather is getting hotter and hotter.'),
+  G('一边…一边…', 'Two actions by the same person at the same time.', '一边 + verb,一边 + verb', '她一边听音乐，一边做饭。', 'Tā yìbiān tīng yīnyuè, yìbiān zuò fàn.', 'She listens to music while cooking.'),
+  G('一…就…', 'As soon as A, B.', '一 + verb,就 + verb', '我一下班就回家。', 'Wǒ yí xià bān jiù huí jiā.', 'I go home as soon as I finish work.'),
+  G('除了…以外', 'With 都 it means "except". With 也 or 还 it means "besides".', '除了 A 以外，都 / 也 / 还 …', '除了汉语以外，她还会说英语。', 'Chúle Hànyǔ yǐwài, tā hái huì shuō Yīngyǔ.', 'Besides Chinese, she also speaks English.'),
+  G('如果…就…', 'If A, then B. 就 goes after the subject.', '如果 + condition,(subject) 就 + result', '如果明天下雨，我就不去了。', 'Rúguǒ míngtiān xià yǔ, wǒ jiù bú qù le.', 'If it rains tomorrow, I will not go.'),
+  G('又 and 再', '又 is again in the past. 再 is again in the future.', '又 + verb + 了 / 再 + verb', '他又迟到了。请明天再来。', 'Tā yòu chídào le. Qǐng míngtiān zài lái.', 'He was late again. Please come again tomorrow.'),
+  G('才 and 就', '才 is later than expected. 就 is earlier. 才 usually takes no 了.', 'Time + 才 / 就 + verb', '他十点才起床，我六点就起床了。', 'Tā shí diǎn cái qǐchuáng, wǒ liù diǎn jiù qǐchuáng le.', 'He did not get up until ten. I was up by six.'),
+  G('只要…就… and 只有…才…', '只要 is enough on its own. 只有 is the only way.', '只要 A 就 B / 只有 A 才 B', '只要努力，就能学好。', 'Zhǐyào nǔlì, jiù néng xué hǎo.', 'As long as you work hard, you can learn it well.')
+];
+
+const L = (zh, py, en, s) => ({ zh, py, en, s });
+const Q = (q, options, answer, why, audio) => ({ q, options, answer, why, audio });
+const EXERCISES = [
+  { id: 'r0', kind: 'reading', title: '我的周末 (My weekend)', lines: [
+      L('这个周末天气很好。', 'Zhège zhōumò tiānqì hěn hǎo.', 'The weather was nice this weekend.'),
+      L('星期六上午，我和朋友去爬山。', 'Xīngqīliù shàngwǔ, wǒ hé péngyou qù pá shān.', 'On Saturday morning I went hiking with a friend.'),
+      L('山很高，我们走了三个小时。', 'Shān hěn gāo, wǒmen zǒu le sān gè xiǎoshí.', 'The mountain was high, and we walked for three hours.'),
+      L('虽然很累，但是我们都很高兴。', 'Suīrán hěn lèi, dànshì wǒmen dōu hěn gāoxìng.', 'We were tired, but we were both happy.'),
+      L('星期天下雨了，所以我在家看书。', 'Xīngqītiān xià yǔ le, suǒyǐ wǒ zài jiā kàn shū.', 'On Sunday it rained, so I read at home.') ],
+    qs: [
+      Q('他们走了多长时间？', ['两个小时', '三个小时', '一天'], 1, '我们走了三个小时。'),
+      Q('星期天他为什么在家？', ['因为他很累', '因为他要工作', '因为下雨了'], 2, '星期天下雨了，所以我在家看书。') ] },
+  { id: 'd0', kind: 'dialogue', title: '在饭馆 (At a restaurant)', lines: [
+      L('您好，几位？', 'Nín hǎo, jǐ wèi?', 'Hello, how many people?', '服务员'),
+      L('两位。请给我们菜单。', 'Liǎng wèi. Qǐng gěi wǒmen càidān.', 'Two. Please give us the menu.', '小月'),
+      L('好的。你们想喝什么？', 'Hǎo de. Nǐmen xiǎng hē shénme?', 'Sure. What would you like to drink?', '服务员'),
+      L('一杯绿茶，一瓶啤酒。鱼新鲜吗？', 'Yì bēi lǜchá, yì píng píjiǔ. Yú xīnxiān ma?', 'One green tea and one beer. Is the fish fresh?', '小月'),
+      L('很新鲜，今天早上才送来的。', 'Hěn xīnxiān, jīntiān zǎoshang cái sòng lái de.', 'Very fresh, it only came in this morning.', '服务员') ],
+    qs: [
+      Q('他们一共几个人？', ['一个人', '两个人', '三个人'], 1, '两位。'),
+      Q('鱼怎么样？', ['很新鲜', '很贵', '没有了'], 0, '很新鲜，今天早上才送来的。') ] },
+  { id: 'm0', kind: 'mock', title: 'Starter check, 8 questions', lines: [], qs: [
+      Q('Listen. What does the speaker want to do?', ['Go shopping', 'See a doctor', 'Take a taxi'], 1, '我身体不舒服，想去医院。 I do not feel well and want to go to the hospital.', '我身体不舒服，想去医院。'),
+      Q('Listen. What time does the train leave?', ['7:30', '8:15', '8:30'], 2, '火车八点半开。 The train leaves at half past eight.', '火车八点半开。'),
+      Q('Listen. Where are they?', ['In a library', 'In a supermarket', 'In a classroom'], 0, '这里是图书馆，请不要大声说话。 This is a library, please do not talk loudly.', '这里是图书馆，请不要大声说话。'),
+      Q('我的手机____妹妹拿走了。', ['把', '被', '给我'], 1, '被 marks the doer in a passive sentence.'),
+      Q('他汉语说____很好。', ['的', '地', '得'], 2, '得 links a verb to how well it is done.'),
+      Q('____你来，我就去接你。', ['如果', '虽然', '除了'], 0, '如果…就… means if… then….'),
+      Q('Which order is correct?', ['请把窗户打开。', '请窗户把打开。', '把请打开窗户。'], 0, 'Subject + 把 + object + verb + result.'),
+      Q('他昨天十二点____睡觉。', ['就', '才', '再'], 1, '才 shows it happened later than expected.') ] }
+];
+
+/* One situation per week, as the leading course apps do: three HSK 2 units, then eight HSK 3 units.
+   words.json column 6 says which unit a word belongs to; 0 means a general word that fills any unit. */
+const THEMES = [
+  ['People and daily life', 'Describe your family and your day'],
+  ['Getting around', 'Ask the way and buy a ticket'],
+  ['Shopping, class and plans', 'Compare prices and make a plan'],
+  ['Body and health', 'Tell a doctor what is wrong'],
+  ['Food and shops', 'Order a meal and choose clothes'],
+  ['Study', 'Talk about classes and progress'],
+  ['Work and news', 'Explain a problem and a decision'],
+  ['Travel', 'Handle a trip from hotel to station'],
+  ['Seasons and nature', 'Compare places and weather'],
+  ['Home and neighborhood', 'Describe a home and moving in'],
+  ['People, feelings and festivals', 'Give an opinion and tell a story']
+];
+</script>
+<script>
+{
+'use strict';
+const SOLO = !!window.STANDALONE;                          // single-file build: no Claude services, light first, own backup
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const dayOf = (d = new Date()) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+const fromIso = s => { const [y, m, d] = s.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
+const iso = n => new Date(n * 864e5).toISOString().slice(0, 10);        // n is a local day number, so UTC here is exact
+const fmt = (n, o = { day: 'numeric', month: 'short' }) => new Date(n * 864e5).toLocaleDateString('en-GB', { ...o, timeZone: 'UTC' });
+const wd = n => (n + 3) % 7;                                            // 0 = Monday
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], BY = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
+const shuffle = a => { a = [...a]; for (let i = a.length; i > 1;) { const j = Math.random() * i-- | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const toast = t => { const e = $('#toast'); e.textContent = t; try { e.hidePopover(); e.showPopover(); } catch { /* older browser: shows under the dialog */ } e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 3200); };
+const copy = async t => { try { try { await navigator.clipboard.writeText(t); } catch { oldCopy(t); } toast('Copied'); } catch { toast('Copy was blocked. Select the text and copy it by hand.'); } };
+const oldCopy = t => { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); if (!ok) throw 0; };
+const SPK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9.5v5h3.5L13 18V6L8.5 9.5zM16.5 9a4.2 4.2 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg>';
+const say = t => `<button class="say" data-say="${esc(t)}" aria-label="Play audio">${SPK}</button>`;
+
+/* ---------- state ----------
+   card = [due day, interval, ease, reps, lapses, saved at]. reps 0 means not learned. */
+const now0 = dayOf();
+const S = {
+  set: { t: 0, started: false, start: iso(now0), exam: iso(now0 + 91), track: 'new', rest: [6], minutes: 50, time: '20:30', lang: 'English and Vietnamese', native: 'Vietnamese', name: '', level: 'h1', weak: [], about: '', epoch: 0, event: null },
+  cards: {}, log: {}, done: {}, packs: {}
+};
+const KEY = SOLO ? 'hsk3-solo' : 'hsk3-app', SHARDS = 4;
+let WORDS = [], RANK = new Map(), sync = null, dirty = new Set(), view = 'today', ui = { q: '', lvl: 'all', st: 'all', n: 60, week: 0, chat: [], busy: '', drafts: {} };
+const shard = h => 'cards' + h.charCodeAt(0) % SHARDS;
+const docNames = () => ['set', 'log', 'done', ...Array.from({ length: SHARDS }, (_, i) => 'cards' + i), ...Object.keys(S.packs).map(k => 'pack-' + k)];
+function docBody(n) {
+  if (n.startsWith('cards')) return Object.fromEntries(Object.entries(S.cards).filter(([h]) => shard(h) === n));
+  if (n.startsWith('pack-')) return S.packs[n.slice(5)];
+  return S[n];
+}
+/* Merging keeps the newest version of each item, so two devices never erase each other. */
+function merge(n, o) {
+  if (!o) return;
+  if (n === 'set') { if ((o.t || 0) > S.set.t) S.set = { ...S.set, ...o }; }
+  else if (n === 'log') for (const d in o) { const a = S.log[d] ||= {}; for (const k in o[d]) a[k] = Math.max(a[k] || 0, o[d][k]); }
+  else if (n === 'done') for (const k in o) { if (Math.abs(o[k]) > Math.abs(S.done[k] || 0)) S.done[k] = o[k]; }
+  else if (n.startsWith('cards')) for (const h in o) { if (!S.cards[h] || o[h][5] > S.cards[h][5]) S.cards[h] = o[h]; }
+  else if (n.startsWith('pack-')) { const k = n.slice(5); if (!S.packs[k] || (o.t || 0) > (S.packs[k].t || 0)) S.packs[k] = o; }
+}
+function prune() {                                       // a reset drops everything saved before it
+  const e = S.set.epoch; if (!e) return;
+  for (const h in S.cards) if (S.cards[h][5] < e) delete S.cards[h];
+  for (const k in S.done) if (Math.abs(S.done[k]) < e) delete S.done[k];
+  for (const d in S.log) if ((S.log[d].t || 0) < e) delete S.log[d];
+}
+function save(...names) {
+  names.forEach(n => dirty.add(n));
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* storage may be blocked; the cloud copy still saves */ }
+  clearTimeout(save.t); save.t = setTimeout(flush, 1500);
+}
+let flushing = false;
+async function flush() {
+  if (!sync || flushing) return; flushing = true;
+  try {
+    while (dirty.size) {
+      const n = [...dirty][0]; dirty.delete(n);
+      try {
+        const ref = sync.db.doc(sync.base + '/' + n), snap = await ref.get();
+        if (snap.exists) { merge(n, JSON.parse(snap.data().j)); prune(); }
+        await ref.set({ j: JSON.stringify(docBody(n)) }); ui.sync = 'saved';
+      } catch { dirty.add(n); ui.sync = 'error'; break; }
+    }
+  } finally { flushing = false; }
+  if (dirty.size) { clearTimeout(save.t); save.t = setTimeout(flush, 20000); }
+}
+async function pull() {
+  const snap = await sync.db.collection(sync.base).get(), seen = new Set();
+  snap.docs.forEach(d => { try { merge(d.id, JSON.parse(d.data().j)); seen.add(d.id); } catch { /* skip an unreadable document */ } });
+  prune();
+  if (S.set.started) docNames().forEach(n => { if (!seen.has(n)) dirty.add(n); });
+}
+const use = async n => { try { return await window.claude?.use?.(n) ?? null; } catch { return null; } };
+let sample = null, mcp = null, tts = null;
+async function connect() {
+  use('sample').then(x => { sample = x; if (['advisor', 'content'].includes(view)) render(); });
+  use('mcp').then(x => { mcp = x; if (view === 'today' || view === 'plan') render(); });
+  use('tts').then(x => tts = x);
+  const [db, user] = await Promise.all([use('db'), use('user')]);
+  if (!db || !user) return;
+  try { const id = await user.id(); if (!id) return; sync = { db, base: 'data/users/' + id }; await pull(); save(); if (!$('#player').open) render(); flush(); }
+  catch { ui.sync = 'error'; }
+}
+
+/* ---------- words and plan ---------- */
+const lvl = w => w[S.set.track === 'new' ? 3 : 4];
+const deck = () => WORDS.filter(lvl);
+const isBase = w => lvl(w) <= (S.set.level === 'h2' ? 2 : 1);          // counts as known at the start, still checked once
+const learned = h => (S.cards[h]?.[3] || 0) > 0;
+const today = () => dayOf();
+const resting = n => S.set.rest.includes(wd(n));
+let P;
+function plan() {
+  const t = today(), start = fromIso(S.set.start), exam = Math.max(fromIso(S.set.exam), start + 14);
+  const weeks = Math.ceil((exam - start) / 7), learnWeeks = Math.max(1, weeks - 2);      // last two weeks: revision and mocks
+  const learnEnd = start + learnWeeks * 7;
+  const words = deck(), base = words.filter(isBase);
+  const all = buildUnits(words.filter(w => !isBase(w))), units = all.filter(u => u.length), themes = THEMES.filter((_, i) => all[i].length), target = units.flat();
+  const left = target.filter(w => !learned(w[0])), doneToday = S.log[t]?.n || 0;
+  let studyDays = 0; for (let d = Math.max(t, start); d < learnEnd; d++) if (!resting(d)) studyDays++;
+  const pace = studyDays ? Math.ceil((left.length + doneToday) / studyDays) : Math.min(15, left.length);
+  const newToday = resting(t) || t < start ? 0 : Math.min(left.length, Math.max(0, pace - doneToday));
+  // Known levels are still checked once: over three weeks, or ten days if the learner calls them shaky.
+  const per = Math.ceil(base.length / (S.set.level === 'shaky' ? 10 : 21)), checks = base.filter((w, i) => !S.cards[w[0]] && start + (i / per | 0) <= t);
+  const due = words.filter(w => learned(w[0]) && S.cards[w[0]][0] <= t);
+  const perWeek = Math.ceil(target.length / learnWeeks);
+  const week = Math.min(weeks, Math.max(1, Math.floor((t - start) / 7) + 1));
+  const reviews = t < start ? [] : [...due, ...checks];
+  return P = { t, start, exam, weeks, learnWeeks, learnEnd, words, units, themes, base, target, left, pace, newToday, reviews, perWeek, week, minutes: Math.round(newToday * 1.5 + reviews.length * .25) };
+}
+/* General words top up the smaller units, so weeks stay about the same size. */
+function buildUnits(words) {
+  const units = THEMES.map(() => []);
+  for (const [l, a, b] of [[2, 0, 3], [3, 3, THEMES.length]]) {
+    const all = words.filter(w => lvl(w) === l), fits = w => w[5] > a && w[5] <= b;
+    all.filter(fits).forEach(w => units[w[5] - 1].push(w));
+    all.filter(w => !fits(w)).forEach(w => units.slice(a, b).reduce((x, y) => y.length < x.length ? y : x).push(w));
+  }
+  return units.map(u => u.sort((x, y) => RANK.get(x) - RANK.get(y)));
+}
+const weekTheme = w => {
+  if (w > P.learnWeeks) return ['Revision and mocks', 'Sit a full paper on time'];
+  if (P.learnWeeks === P.units.length) return P.themes[w - 1];
+  const ws = weekWords(w), at = x => P.units.findIndex(u => u.includes(x)), a = at(ws[0]), b = at(ws.at(-1));
+  return a === b || a < 0 ? P.themes[Math.max(0, a)] : [P.themes[a][0] + ' to ' + P.themes[b][0].toLowerCase(), P.themes[b][1]];
+};
+const weekWords = w => w > P.learnWeeks ? [] : P.learnWeeks === P.units.length ? P.units[w - 1] : P.target.slice((w - 1) * P.perWeek, w * P.perWeek);
+const allGrammar = () => [...GRAMMAR, ...Object.values(S.packs).filter(p => p.type === 'grammar').flatMap(p => p.items)];
+const weekGrammar = w => { const g = allGrammar(), n = Math.ceil(g.length / P.learnWeeks); return g.slice((w - 1) * n, w * n); };
+const exercises = () => [...EXERCISES, ...Object.entries(S.packs).filter(([, p]) => p.type === 'exercise').flatMap(([k, p]) => p.items.map((x, i) => ({ ...x, id: k + '-' + i })))];
+const noteOf = h => { let r; for (const p of Object.values(S.packs)) if (p.type === 'notes') for (const x of p.items) if (x.h === h) r = x; return r; };
+const isDone = k => (S.done[k] || 0) > 0;
+const markDone = (k, v = true) => { S.done[k] = v ? Date.now() : -Date.now(); save('done'); };
+const bump = o => { const l = S.log[today()] ||= {}; for (const k in o) l[k] = (l[k] || 0) + o[k]; l.t = Date.now(); save('log'); };
+const streak = () => { let n = 0, d = today(); const on = x => (S.log[x]?.n || 0) + (S.log[x]?.r || 0) + (S.log[x]?.q || 0) + (S.log[x]?.sp || 0) > 0; if (!on(d)) d--; while (on(d) || (resting(d) && d > P.start)) { if (on(d)) n++; d--; } return n; };
+const last = (n, k) => { let s = 0; for (let d = P.t - n + 1; d <= P.t; d++) s += S.log[d]?.[k] || 0; return s; };
+
+/* ---------- spaced repetition ---------- */
+function next(card, g) {
+  let [, ivl, ease, reps, lapses] = card || [0, 0, 2.4, 0, 0, 0];
+  const cap = Math.max(1, Math.floor((P.exam - P.t) * .6));                // every word comes back before the exam
+  if (g === 0) { ease = Math.max(1.5, ease - .2); lapses++; ivl = 0; }
+  else if (g === 1) { ease = Math.max(1.5, ease - .1); ivl = Math.max(1, Math.round(ivl * 1.2)); }
+  else if (g === 2) ivl = ivl < 1 ? 1 : ivl === 1 ? 3 : Math.round(ivl * ease);
+  else { ease += .1; ivl = ivl < 1 ? 4 : Math.round(ivl * ease * 1.3); }
+  ivl = Math.min(ivl, g ? cap : 0);
+  return [P.t + ivl, ivl, Math.round(ease * 100) / 100, reps + 1, lapses, Date.now()];
+}
+const seed = w => S.cards[w[0]]?.[3] ? S.cards[w[0]] : isBase(w) ? [P.t, S.set.level === 'shaky' ? 2 : 6, 2.4, 0, 0, 0] : null;   // an unchecked HSK 1 word starts strong
+const setCard = (h, c) => { S.cards[h] = c; save(shard(h)); };
+const span = c => c[1] < 1 ? 'again now' : c[1] === 1 ? '1 day' : c[1] < 30 ? c[1] + ' days' : Math.round(c[1] / 30) + ' mo';
+
+/* ---------- the daily lesson ----------
+   Same loop every day: words, one input step, speaking. The last study day of a week is the unit check. */
+const WEAK = { tone: 'Tones', listen: 'Listening', mean: 'Remembering characters', reading: 'Reading' };
+function stepKeys(d) {
+  const k = baseKeys(d), f = S.set.weak.filter(x => WEAK[x] && !k.includes(x));
+  return k.length > 1 && f.length ? [...k, f[d % f.length]] : k;                 // one extra drill on a weak skill
+}
+function baseKeys(d) {
+  if (d < P.start || d > P.exam) return [];
+  if (resting(d)) return ['words'];
+  const w = Math.floor((d - P.start) / 7) + 1, a = P.start + (w - 1) * 7, days = [];
+  for (let x = a; x < a + 7; x++) if (!resting(x)) days.push(x);
+  const i = days.indexOf(d);
+  if (w > P.learnWeeks) return ['words', i % 2 ? 'mock' : 'listen', 'speak'];
+  if (i === days.length - 1) return ['words', 'check', 'speak'];
+  return ['words', ...(i % 3 === 0 ? ['grammar'] : []), ['listen', 'dialogue', 'reading'][i % 3], 'speak'];
+}
+const pickEx = k => { const l = exercises().filter(x => x.kind === k); return l.find(x => !isDone('x:' + x.id)) || l.at(-1); };
+const STEP = {
+  words: ['Words', () => P.newToday + P.reviews.length ? [P.newToday && P.newToday + ' new', P.reviews.length && plural(P.reviews.length, 'review')].filter(Boolean).join(', ') : 'Nothing left today', 'study', () => '', () => !(P.newToday + P.reviews.length), () => P.minutes],
+  grammar: ['Grammar', () => gToday()?.t || '', 'gopen', () => '', () => weekGrammar(Math.min(P.week, P.learnWeeks)).every(g => isDone('g:' + g.t)) || Object.entries(S.done).some(([k, t]) => k.startsWith('g:') && t > 0 && dayOf(new Date(t)) === P.t), () => 3],
+  listen: ['Listening', () => 'Ten words by ear', 'drill', () => 'listen', () => (S.log[P.t]?.lis || 0) >= 10, () => 3],
+  tone: ['Tones', () => 'Ten words, pick the tones', 'drill', () => 'tone', () => !!S.log[P.t]?.d_tone, () => 3],
+  mean: ['Characters', () => 'Ten words, pick the meaning', 'drill', () => 'mean', () => !!S.log[P.t]?.d_mean, () => 3],
+  dialogue: ['Dialogue', () => pickEx('dialogue').title, 'ex', () => pickEx('dialogue').id, () => !!S.log[P.t]?.dl, () => 5],
+  reading: ['Reading', () => pickEx('reading').title, 'ex', () => pickEx('reading').id, () => !!S.log[P.t]?.rd, () => 5],
+  mock: ['Mock exam', () => pickEx('mock').title, 'ex', () => pickEx('mock').id, () => !!S.log[P.t]?.mk, () => 30],
+  check: ['Unit check', () => `20 questions, 80% to pass`, 'drill', () => 'unit', () => !!S.log[P.t]?.ck, () => 6],
+  speak: ['Speaking', () => 'Repeat five sentences aloud', 'speakrun', () => '', () => (S.log[P.t]?.sp || 0) >= 5, () => 4]
+};
+const lesson = () => stepKeys(P.t).map(k => { const [name, info, act, arg, done, min] = STEP[k]; return { k, name, info: info(), act, arg: arg(), done: done(), min: min() }; });
+
+/* ---------- audio ---------- */
+let voice = null;
+const findVoice = () => { const v = window.speechSynthesis?.getVoices?.() || []; voice = v.find(x => /^zh[-_]CN/i.test(x.lang)) || v.find(x => /^(zh|cmn)/i.test(x.lang) && !/HK|yue/i.test(x.lang)) || null; };
+findVoice(); window.speechSynthesis?.addEventListener?.('voiceschanged', findVoice);
+async function speak(t) {
+  if (voice) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.voice = voice; u.lang = voice.lang; u.rate = .85; speechSynthesis.speak(u); return; }
+  if (tts) { try { await tts.speak(t, { language: 'zh-CN', rate: .85 }); return; } catch (e) { if (e?.code !== 'rate_limited' && e?.code !== 'not_granted') return; } }
+  toast('No Chinese voice on this device. Add one in your system speech settings.');
+}
+
+/* ---------- views ---------- */
+const V = {};
+const tileCal = () => {
+  const out = []; for (let i = 0; i < P.weeks * 7; i++) {
+    const d0 = P.start - wd(P.start) + i, l = S.log[d0], n = (l?.n || 0) + (l?.r || 0) + (l?.q || 0);
+    const c = n ? (n < 15 ? 'a1' : n < 40 ? 'a2' : 'a3') : resting(d0) ? 'rest' : '';
+    out.push(`<i class="${c}${d0 === P.t ? ' now' : ''}" title="${fmt(d0)}: ${plural(n, 'item')}"></i>`);
+  } return `<div class="cal" style="--w:${P.weeks}" role="img" aria-label="Study calendar, one square per day">${out.join('')}</div>`;
+};
+const path = () => `<ol class="path">${[1, 2, 3].map(l => {
+  const all = P.words.filter(w => lvl(w) === l), known = l === 1 || (l === 2 && S.set.level === 'h2'), n = known ? all.filter(w => learned(w[0]) || !S.cards[w[0]]).length : all.filter(w => learned(w[0])).length;
+  const p = all.length ? n / all.length * 100 : 0, checked = all.filter(w => learned(w[0])).length;
+  return `<li class="${p >= 100 ? 'full' : ''}" style="--s:${10 + l * 4}px;--p:${p}%"><i></i><b>HSK ${l}</b><span class="small">${known ? `${all.length} words, ${checked} checked so far` : `${n} of ${all.length} words learned`}</span></li>`;
+}).join('')}</ol>`;
+function insights() {
+  const out = [], r = last(7, 'r'), acc = r ? Math.round(last(7, 'ok') / r * 100) : null, weak = weakWords(5);
+  if (!S.set.started) return [['Set your dates first', 'Your daily numbers follow from your start date, exam date and rest days.']];
+  if (P.minutes > S.set.minutes * 1.15) out.push(['Today is longer than your limit', `About ${P.minutes} minutes against your ${S.set.minutes}. Do reviews first, or use a rest day for new words.`]);
+  const before = P.target.length - P.left.length, elapsed = Math.max(0, P.t - P.start), want = Math.min(P.target.length, Math.round(P.target.length * elapsed / (P.learnEnd - P.start)));
+  if (elapsed > 3 && want - before > P.pace) out.push([`${want - before} words behind plan`, `The plan has already spread them out: ${P.pace} a day from here still finishes on time.`]);
+  else if (elapsed > 3) out.push(['On schedule', `${before} new words learned. Keep to ${P.pace} a day.`]);
+  if (acc !== null && r >= 20) out.push(acc < 80 ? [`Recall is ${acc}% this week`, 'Below 80%, new words push out old ones. Do reviews only for a day or two.'] : [`Recall is ${acc}% this week`, 'That is healthy. No change needed.']);
+  if (weak.length) out.push(['Words that keep slipping', weak.map(w => w[0]).join('、') + '. Ask for memory hooks, or say each one in a sentence.']);
+  if (elapsed > 3 && !last(4, 'lis')) out.push(['No listening for four days', 'Listening is a full section of the exam. Ten questions take about three minutes.']);
+  if (elapsed > 3 && !last(4, 'sp')) out.push(['No speaking for four days', 'Five sentences aloud take four minutes, and reading aloud also fixes tones.']);
+  const prev = P.week - 1; if (prev > 0 && prev <= P.learnWeeks && !isDone('u:' + prev)) out.push([`Unit ${prev} check not passed`, `Retake “${weekTheme(prev)[0]}” from the Practice page before adding more words.`]);
+  if (P.week <= P.learnWeeks && !weekWords(P.week).some(w => noteOf(w[0]))) out.push([`Week ${P.week} has no word notes yet`, 'Add meanings in your language and example sentences from the Content page.']);
+  if (!elapsed) out.unshift(['Start with one session', 'Finish today’s reviews and new words, then do one listening drill.']);
+  return out;
+}
+const weakWords = n => deck().filter(w => (S.cards[w[0]]?.[4] || 0) > 1).sort((a, b) => S.cards[b[0]][4] - S.cards[a[0]][4]).slice(0, n);
+const gToday = () => { const g = weekGrammar(Math.min(P.week, P.learnWeeks)); return g.find(x => !isDone('g:' + x.t)) || g[0]; };
+const gram = g => `<h3>${esc(g.t)}</h3><p>${esc(g.use)}</p><p class="pat">${esc(g.pat)}</p><div class="row" style="flex-wrap:nowrap">${say(g.zh)}<div><p class="zh" lang="zh">${esc(g.zh)}</p><p class="small">${esc(g.py)}<br>${esc(g.en)}</p></div></div>`;
+const gBtn = g => `<button class="btn ghost sm" data-act="gram" data-k="${esc(g.t)}">${isDone('g:' + g.t) ? 'Mark as not learned' : 'Mark as learned'}</button>`;
+
+V.today = () => {
+  const nx = P.left[0], n = P.newToday, r = P.reviews.length, g = gToday(), did = S.log[P.t] || {}, th = weekTheme(P.week), les = lesson(), cur = les.find(x => !x.done);
+  const title = !S.set.started ? 'Set up your plan' : n + r ? [n && plural(n, 'new word'), r && plural(r, 'review')].filter(Boolean).join(', ') : resting(P.t) ? 'Rest day, nothing due' : 'Done for today';
+  return `<div class="head"><span class="k">Week ${P.week} of ${P.weeks}: ${esc(th[0])}</span><h1>HSK 3 by ${fmt(P.exam, { day: 'numeric', month: 'long' })}</h1></div>
+  <div class="bento">
+    <section class="tile s7 dark"><span class="k">Today</span>
+      ${nx ? `<div class="glyph"><b lang="zh" class="${nx[0].length > 2 ? 'long' : ''}">${nx[0]}</b><span>${esc(nx[1])}</span></div>` : ''}
+      <div class="end" style="display:grid;gap:14px"><h2>${title}</h2>
+      <p class="small">${S.set.started ? `About ${P.minutes} minutes${did.n || did.r ? `. Done so far: ${did.n || 0} new, ${did.r || 0} reviews` : ''}` : `${P.target.length} words to learn, about ${P.pace} a day`}</p>
+      <div class="row">${S.set.started ? `<button class="btn white" data-act="study">${n + r ? 'Start session' : 'Study 10 extra words'}</button>` : '<a class="btn white" href="#plan">Choose dates</a>'}</div></div></section>
+    <section class="tile s5 teal"><span class="k">Days to the exam</span><div class="num end">${Math.max(0, P.exam - P.t)}</div><p>${streak() ? plural(streak(), 'study day') + ' in a row.' : 'Your streak starts with today’s session.'} New words end ${fmt(P.learnEnd - 1)}, then revision and mocks.</p></section>
+    <section class="tile s12">${path()}</section>
+    <section class="tile s7"><span class="k">Today’s lesson, ${les.filter(x => !x.done).reduce((m, x) => m + x.min, 0)} min left</span>
+      <div><h2>${esc(th[0])}</h2><p class="small" style="margin-top:6px">Goal this week: ${esc(th[1].charAt(0).toLowerCase() + th[1].slice(1))}</p></div>
+      ${les.length ? `<ol class="steps">${les.map(x => `<li class="${x.done ? 'done' : ''}"><i aria-hidden="true"></i><div><b>${x.name}</b><span class="small">${esc(x.info)}</span></div>${x.done ? '<span class="small">Done</span>' : `<button class="btn ${x === cur ? '' : 'ghost'} sm" data-act="${x.act}" data-k="${esc(x.arg)}" aria-label="Start ${x.name}">Start</button>`}</li>`).join('')}</ol>` : `<p>Your plan starts on ${fmt(P.start)}.</p>`}</section>
+    <section class="tile s5"><span class="k">Study calendar</span>${tileCal()}<p class="small">Darker squares are fuller days. Outlined squares are rest days.</p>
+      <div class="row end" style="justify-content:space-between"><span class="small">${S.set.event ? `Reminder at ${esc(S.set.event.time)}` : 'No reminder yet'}</span><a class="btn ghost sm" href="#plan">${S.set.event ? 'Change' : 'Set reminder'}</a></div></section>
+    <section class="tile s7" id="gram"><span class="k">Grammar this week</span>${g ? gram(g) + `<div class="row end">${gBtn(g)}<a class="btn ghost sm" href="#plan">See the week</a></div>` : ''}</section>
+    <section class="tile s5"><span class="k">Advisor</span><ul class="tips">${insights().slice(0, 3).map(i => `<li><b>${esc(i[0])}</b><span class="small">${esc(i[1])}</span></li>`).join('')}</ul><div class="end"><a class="btn ghost sm" href="#advisor">Ask the advisor</a></div></section>
+  </div>`;
+};
+
+function calLink() {
+  const e = eventData(), s = x => x.replace(/[-:]/g, '');
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&' + new URLSearchParams({ text: e.summary, dates: s(e.startTime) + '/' + s(e.endTime), details: e.description, recur: e.recurrenceData[0], ctz: e.timeZone });
+}
+function eventData() {
+  let d = Math.max(P.t, P.start); const [h, m] = S.set.time.split(':').map(Number), nw = new Date();
+  if (d === P.t && nw.getHours() * 60 + nw.getMinutes() >= h * 60 + m) d++;
+  while (resting(d) && S.set.rest.length < 7) d++;
+  const end = h * 60 + m + Number(S.set.minutes), p = x => String(x).padStart(2, '0');
+  return { summary: `HSK study, ${S.set.minutes} min`, description: 'Reviews first, then new words, then one listening drill.', startTime: `${iso(d)}T${p(h)}:${p(m)}:00`, endTime: `${iso(d + (end >= 1440 ? 1 : 0))}T${p((end / 60 | 0) % 24)}:${p(end % 60)}:00`,
+    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, recurrenceData: [`RRULE:FREQ=WEEKLY;BYDAY=${BY.filter((_, i) => !S.set.rest.includes(i)).join(',')};UNTIL=${iso(P.exam).replace(/-/g, '')}T235959Z`], overrideReminders: [{ method: 'popup', minutes: 0 }], availability: 'AVAILABILITY_FREE' };
+}
+function download(name, text, type) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+function icsFile() {
+  const e = eventData(), t = x => x.replace(/[-:]/g, '');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//HSK 3 study app//EN', 'BEGIN:VEVENT', `UID:hsk3-${Date.now()}@study.local`, `DTSTAMP:${t(new Date().toISOString().slice(0, 19))}Z`, `DTSTART:${t(e.startTime)}`, `DTEND:${t(e.endTime)}`, e.recurrenceData[0].replace(/Z$/, ''), `SUMMARY:${e.summary.replace(/,/g, '\\,')}`, `DESCRIPTION:${e.description.replace(/,/g, '\\,')}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:HSK study', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+}
+async function restore(file) {
+  try {
+    const o = JSON.parse(await file.text()), obj = x => x && typeof x === 'object' && !Array.isArray(x);
+    if (o.app !== 'hsk3' || !['set', 'cards', 'log', 'done', 'packs'].every(k => obj(o[k])) || !/^\d{4}-\d\d-\d\d$/.test(o.set.start) || !/^\d{4}-\d\d-\d\d$/.test(o.set.exam) || !Array.isArray(o.set.rest)) throw 0;
+    S.set = { ...S.set, ...o.set }; for (const k of ['cards', 'log', 'done', 'packs']) S[k] = o[k]; save(); toast('Backup loaded');
+  } catch { toast('That is not a backup file from this app'); }
+  route();
+}
+const NATIVE = ['Vietnamese', 'English', 'Indonesian', 'Thai', 'Korean', 'Japanese', 'Spanish', 'French', 'German', 'Portuguese', 'Russian'];
+const levelField = () => `<label>Starting point<select id="level">${[['h1', 'Finished HSK 1'], ['shaky', 'HSK 1, but shaky'], ['h2', 'Finished HSK 2']].map(([v, t]) => `<option value="${v}" ${S.set.level === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
+const weakField = () => `<div><p class="small" style="margin-bottom:8px">What feels hardest? Each choice adds a short drill to the daily lesson.</p><div class="chips">${Object.entries(WEAK).map(([k, t]) => `<button type="button" data-act="weak" data-k="${k}" aria-pressed="${S.set.weak.includes(k)}">${t}</button>`).join('')}</div></div>`;
+/* First run of the shared file: the learner builds their own plan and sees the result as they answer. */
+V.setup = () => {
+  const s = S.set, total = Math.round((P.pace * 1.5 + 32) / 5) * 5;
+  return `<div class="head"><span class="k">Welcome</span><h1>Let’s build your plan</h1><p class="dek">A few answers set your daily words, lessons and reminders. You can change them any time.</p></div>
+  <div class="bento"><form class="tile s7"><div class="form">
+    <label>Your name<input id="name" value="${esc(s.name)}" maxlength="30" autocomplete="given-name"></label>${levelField()}
+    <label>Exam date<input type="date" id="exam" value="${esc(s.exam)}"></label>
+    <label>Exam version<select id="track"><option value="new" ${s.track === 'new' ? 'selected' : ''}>HSK 3.0 (new)</option><option value="old" ${s.track === 'old' ? 'selected' : ''}>HSK 2.0 (old)</option></select></label>
+    <label>Minutes a day<input type="number" id="minutes" min="10" max="180" step="5" value="${esc(s.minutes)}"></label>
+    <label>Word meanings in<select id="native">${NATIVE.map(x => `<option ${s.native === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div>
+    <div><p class="small" style="margin-bottom:8px">Rest days (reviews only)</p><div class="chips">${DAYS.map((d, i) => `<button type="button" data-act="rest" data-k="${i}" aria-pressed="${s.rest.includes(i)}">${d}</button>`).join('')}</div></div>${weakField()}</form>
+  <section class="tile s5 dark"><span class="k">Your plan</span><div class="num" style="color:#3DD6B5">${P.pace}</div><p>new words a day, ${7 - s.rest.length} days a week</p>
+    <p class="small">${P.left.length} words to HSK 3 in ${plural(P.learnWeeks, 'week')}, then two weeks of revision and mocks before ${fmt(P.exam, { day: 'numeric', month: 'long' })}.</p>
+    <p class="small">${total > s.minutes ? `This needs about ${total} minutes on a full day, more than your ${s.minutes}. A later exam date or fewer rest days makes it lighter.` : `About ${total} minutes on a full day, which fits your ${s.minutes}.`}</p>
+    <div class="end"><button class="btn white" data-act="begin">Start my plan</button></div></section></div>
+  <p style="margin-top:22px"><button class="btn ghost sm" data-act="pickfile">I have a backup file</button><input type="file" id="restore" accept=".json,application/json" hidden></p>`;
+};
+V.plan = () => {
+  const s = S.set;
+  return `<div class="head"><span class="k">Plan</span><h1 class="sub">${P.pace} new words a day, ${7 - s.rest.length} days a week</h1><p class="dek">${P.left.length} words left to HSK 3. Missed days are spread over the days that remain, so this number moves when you do.</p></div>
+  <div class="bento" style="margin-bottom:34px">
+    <form class="tile s8" id="setup"><span class="k">Your dates</span><div class="form">
+      <label>Start date<input type="date" id="start" value="${s.start}" required></label>
+      <label>Exam date<input type="date" id="exam" value="${s.exam}" required></label>
+      <label>Exam version<select id="track"><option value="new" ${s.track === 'new' ? 'selected' : ''}>HSK 3.0 (new)</option><option value="old" ${s.track === 'old' ? 'selected' : ''}>HSK 2.0 (old)</option></select></label>
+      <label>Word meanings in<select id="native">${NATIVE.map(x => `<option ${s.native === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
+      ${levelField()}
+      <label>Minutes a day<input type="number" id="minutes" min="10" max="180" step="5" value="${esc(s.minutes)}"></label></div>
+      <div><p class="small" style="margin-bottom:8px">Rest days (reviews only)</p><div class="chips">${DAYS.map((d, i) => `<button type="button" data-act="rest" data-k="${i}" aria-pressed="${s.rest.includes(i)}">${d}</button>`).join('')}</div></div>
+      ${weakField()}
+      ${s.started ? '' : '<div class="row end"><button class="btn" type="button" data-act="begin">Start this plan</button></div>'}</form>
+    <section class="tile wide"><span class="k">Reminder</span><label>Study time<input type="time" id="time" value="${esc(s.time)}"></label>
+      <p class="small">${s.event ? `Set for ${esc(s.event.time)}. Saving again replaces it.` : 'Adds a repeating event with a phone alert, up to exam day.'}</p>
+      <div class="row end">${mcp ? `<button class="btn sm" data-act="remind" ${ui.busy === 'remind' ? 'disabled' : ''}>${s.event ? 'Update calendar' : 'Add to Google Calendar'}</button>${s.event ? '<button class="btn ghost sm" data-act="unremind">Remove</button>' : ''}` : `<a class="btn sm" target="_blank" rel="noopener" href="${esc(calLink())}">Open in Google Calendar</a>${SOLO ? '<button class="btn ghost sm" data-act="ics">Other calendars</button>' : ''}`}</div></section>
+    ${SOLO ? `<section class="tile s12"><span class="k">Backup</span><p>Progress is saved only in this browser. Save a file now and then, or to move to another device.</p><div class="row"><button class="btn ghost sm" data-act="backup">Save backup file</button><button class="btn ghost sm" data-act="pickfile">Load backup file</button><input type="file" id="restore" accept=".json,application/json" hidden></div></section>` : ''}
+  </div>
+  <div class="rail">${Array.from({ length: P.weeks }, (_, i) => {
+    const w = i + 1, ws = weekWords(w), n = ws.filter(x => learned(x[0])).length, g = w <= P.learnWeeks ? weekGrammar(w) : [], a = P.start + i * 7, lv = [...new Set(ws.map(lvl))];
+    const final = w > P.learnWeeks, th = weekTheme(w);
+    return `<details class="${w === P.week ? 'cur' : ''}" ${w === P.week ? 'open' : ''}><summary><span class="small">${fmt(a)} – ${fmt(Math.min(a + 6, P.exam))}</span><span><b>${w}. ${esc(th[0])}</b><span class="small" style="display:block">${isDone('u:' + w) ? 'Passed. ' : ''}${final ? (w === P.weeks ? 'Mock exams and light reviews' : 'Revision, weak words, first full mock') : `${ws.length} words from HSK ${lv.join(' and ')}, ${plural(g.length, 'grammar point')}`}</span></span>${final ? '<span></span>' : `<span class="bar" title="${n} of ${ws.length} learned"><i style="width:${ws.length ? n / ws.length * 100 : 0}%"></i></span>`}</summary>
+    <div class="in"><p>${esc(th[1])}.</p><div class="days">${Array.from({ length: 7 }, (_, j) => a + j).filter(d => d <= P.exam).map(d => `<div class="${d === P.t ? 'on' : ''}"><b>${DAYS[wd(d)]} ${fmt(d, { day: 'numeric' })}</b>${stepKeys(d).map(k => `<span>${resting(d) ? 'Reviews only' : STEP[k][0]}</span>`).join('')}</div>`).join('')}</div>${final ? `<p>No new words. Clear every review, then sit one timed mock every two or three days and put the words you missed back into review.</p><div><a class="btn ghost sm" href="#practice">Open mocks</a></div>` : `<div class="chips" lang="zh">${ws.map(x => `<span class="${learned(x[0]) ? 'ok' : ''}" title="${esc(x[1] + ': ' + x[2])}">${x[0]}</span>`).join('')}</div><div class="bento">${g.map(x => `<div class="s6" style="display:grid;gap:10px;align-content:start">${gram(x)}<div>${gBtn(x)}</div></div>`).join('')}</div>`}</div></details>`;
+  }).join('')}</div>
+  <p style="margin-top:26px"><button class="btn ghost sm" data-act="reset">${ui.reset ? 'Press again to erase all progress' : 'Reset progress'}</button></p>`;
+};
+
+V.practice = () => {
+  const ex = exercises(), pool = P.words.filter(w => learned(w[0]) || isBase(w)).length;
+  const D = [['listen', 'Listening', 'Hear a word, pick the characters.'], ['mean', 'Meaning', 'See the characters, pick the meaning.'], ['tone', 'Tones', 'See the characters, pick the right tones.'], ['speak', 'Speaking', 'Hear a sentence and repeat it aloud.']];
+  const kinds = [['reading', 'Readings'], ['dialogue', 'Dialogues'], ['mock', 'Mock exams']];
+  return `<div class="head"><span class="k">Practice</span><h1 class="sub">Short drills, then real text</h1><p class="dek">Drills draw on ${pool} words you know. A wrong answer puts that word back into today’s reviews.</p></div>
+  <div class="bento" style="margin-bottom:34px">${D.map(d => `<section class="tile s3 ${d[0] === 'listen' ? 'teal' : ''}"><h2>${d[1]}</h2><p>${d[2]}</p><div class="end"><button class="btn ${d[0] === 'listen' ? 'white' : 'ghost'} sm" data-act="${d[0] === 'speak' ? 'speakrun' : 'drill'}" data-k="${d[0]}">${d[0] === 'speak' ? '5 sentences' : '10 questions'}</button></div></section>`).join('')}
+    <section class="tile s12"><h2>Unit checks</h2><p class="small">Twenty mixed questions on the words of one week. 80% passes. A unit opens once you have learned ten of its words.</p><div class="chips">${Array.from({ length: P.learnWeeks }, (_, i) => { const n = weekWords(i + 1).filter(w => learned(w[0])).length; return `<button data-act="unit" data-k="${i + 1}" ${n < 10 ? 'disabled' : ''} class="${isDone('u:' + (i + 1)) ? 'ok' : ''}">${i + 1}. ${esc(weekTheme(i + 1)[0])}</button>`; }).join('')}</div></section></div>
+  <div class="bento">${kinds.map(([k, t]) => `<section class="tile"><h2>${t}</h2>${ex.filter(x => x.kind === k).map(x => `<div class="row" style="justify-content:space-between"><span>${esc(x.title)}${isDone('x:' + x.id) ? '<span class="small" style="display:block">Done</span>' : ''}</span><button class="btn ghost sm" data-act="ex" data-k="${esc(x.id)}">Open</button></div>`).join('')}<p class="small end"><a href="#content">Add more</a></p></section>`).join('')}</div>`;
+};
+
+function wordRows() {
+  const q = ui.q.trim().toLowerCase(), flat = s => s.normalize('NFD').replace(/[\u0300-\u036f\s]/g, '').toLowerCase(), fq = flat(q);
+  const list = [...P.base, ...P.target].filter(w => (ui.lvl === 'all' || lvl(w) === +ui.lvl)
+    && (ui.st === 'all' || (ui.st === 'new' ? !learned(w[0]) && !isBase(w) : ui.st === 'known' ? learned(w[0]) : (S.cards[w[0]]?.[4] || 0) > 1))
+    && (!q || w[0].includes(q) || flat(w[1]).includes(fq) || w[2].toLowerCase().includes(q) || flat(noteOf(w[0])?.vi || '').includes(fq)));
+  return `<p class="small" style="margin-bottom:10px">${plural(list.length, 'word')}</p>${list.length ? `<div class="rail">${list.slice(0, ui.n).map(w => { const n = noteOf(w[0]), c = S.cards[w[0]], k = learned(w[0]);
+    return `<div class="item word">${say(w[0])}<div><b lang="zh">${w[0]}</b><small>${esc(w[1])}</small></div><div>${esc(w[2])}${n ? `<small>${esc(n.vi)}${n.hv ? ' · ' + esc(n.hv) : ''}</small>` : ''}<small>HSK ${lvl(w)}${k ? `, next ${c[0] <= P.t ? 'today' : fmt(c[0])}` : ''}</small></div><button class="btn ghost sm" data-act="know" data-k="${w[0]}">${k ? 'Forget' : 'I know this'}</button></div>`; }).join('')}</div>` : '<p>No words match. Clear the search or change the filters.</p>'}
+  ${list.length > ui.n ? '<p style="margin-top:16px"><button class="btn ghost" data-act="more">Show 60 more</button></p>' : ''}`;
+}
+const seg = (name, cur, opts) => `<div class="chips">${opts.map(([v, t]) => `<button data-act="seg" data-n="${name}" data-k="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div>`;
+V.words = () => `<div class="head"><span class="k">Words</span><h1 class="sub">${P.words.length} words up to HSK 3</h1></div>
+  <div class="row" style="margin-bottom:18px"><input id="q" type="search" placeholder="Search characters, pinyin or meaning" aria-label="Search words" value="${esc(ui.q)}" style="max-width:340px">${seg('lvl', ui.lvl, [['all', 'All'], ['1', 'HSK 1'], ['2', 'HSK 2'], ['3', 'HSK 3']])}${seg('st', ui.st, [['all', 'Any'], ['new', 'To learn'], ['known', 'Learned'], ['weak', 'Slipping']])}</div><div id="rows">${wordRows()}</div><p class="small" style="margin-top:24px">Word lists: <a href="https://github.com/drkameleon/complete-hsk-vocabulary">Complete HSK Vocabulary</a> (MIT), meanings adapted from CC-CEDICT (CC BY-SA). Meanings were shortened and corrected by hand.</p>`;
+
+const ASKS = ['What should I focus on this week?', 'Explain my weakest words with memory hooks', 'Quiz me on this week’s grammar, one question at a time', 'Write a short dialogue using words I already know', 'I missed a few days. How do I catch up?'];
+V.advisor = () => `<div class="head"><span class="k">Advisor</span><h1 class="sub">What your numbers say to do next</h1></div>
+  <div class="bento"><section class="tile s5"><span class="k">This week</span><ul class="tips">${insights().map(i => `<li><b>${esc(i[0])}</b><span class="small">${esc(i[1])}</span></li>`).join('')}</ul>
+    <label class="end">About you (the advisor reads this)<textarea id="about" rows="4" placeholder="For example: I speak English at home, tones are hard for me, I mix up 才 and 就, I have class on Tuesdays.">${esc(S.set.about)}</textarea></label>
+    <label>Explain things in<select id="lang">${[...new Set(['English and ' + S.set.native, 'English', S.set.native])].filter(x => x !== 'English and English').map(x => `<option ${S.set.lang === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label></section>
+  <section class="tile s7"><span class="k">Ask</span>${ui.chat.length ? `<div class="chat" id="chat">${ui.chat.map(m => `<p class="${m.role === 'user' ? 'me' : ''}">${esc(m.content)}</p>`).join('')}</div>` : ''}
+    ${ui.chat.length ? '' : `<div class="chips">${ASKS.map((a, i) => `<button data-act="ask" data-k="${i}" ${sample || SOLO ? '' : 'disabled'}>${a}</button>`).join('')}</div>`}
+    <form id="askf" class="end" style="display:grid;gap:10px"><textarea id="askt" data-draft="ask" rows="3" aria-label="Your question" placeholder="Ask about a word, a grammar point or your plan">${esc(ui.drafts.ask || '')}</textarea><div class="row"><button class="btn sm" ${(sample || SOLO) && ui.busy !== 'ask' ? '' : 'disabled'}>${SOLO ? 'Copy question' : ui.busy === 'ask' ? 'Thinking…' : 'Ask'}</button>${ui.chat.length ? '<button type="button" class="btn ghost sm" data-act="clear">New chat</button>' : ''}</div>
+    ${SOLO ? '<p class="small">This copies your question together with your progress numbers. Paste it into any AI chat to get advice that fits your plan.</p>' : sample ? '' : '<p class="small">Chat works when this page is open in Claude. The advice on this page works everywhere.</p>'}</form></section></div>`;
+
+/* ---------- content packs ---------- */
+const KINDS = {
+  notes: { name: 'Word notes', why: 'A meaning in your language and an example sentence for each word. Shown on every flashcard.', per: true },
+  reading: { name: 'Reading', why: 'Two short texts that reuse this week’s words, with questions.', per: true },
+  dialogue: { name: 'Listening dialogue', why: 'Two dialogues to play line by line, with questions.', per: true },
+  grammar: { name: 'Extra grammar', why: 'Points beyond the 22 built in. They join the weekly plan.', per: false },
+  mock: { name: 'Mock exam', why: 'Thirty questions across listening, reading and writing order.', per: false }
+};
+const packWeek = () => Math.min(ui.week || Math.min(P.week, P.learnWeeks), P.learnWeeks);
+const has = (k, w) => k === 'notes' ? weekWords(w).filter(x => noteOf(x[0])).length : Object.values(S.packs).filter(p => (k === 'grammar' ? p.type === k : p.kind === k) && (!KINDS[k].per || p.week === w)).reduce((a, p) => a + p.items.length, 0);
+function prompt(k, w, words = weekWords(w)) {
+  const list = words.map(x => `${x[0]} (${x[1]}: ${x[2]})`).join('\n'), ver = S.set.track === 'new' ? 'HSK 3.0 (2025 syllabus)' : 'HSK 2.0';
+  const rules = 'Return only valid JSON: no comments, no text before or after. Use simplified characters, pinyin with tone marks, and Chinese punctuation inside Chinese sentences.';
+  const known = `Vocabulary limit: words from ${ver} levels 1 to 3 only.`;
+  const exShape = (kind, line) => `{"type":"exercise","items":[{"kind":"${kind}","title":"中文标题 (English title)","lines":[${line}],"qs":[{"q":"question in Chinese","options":["A","B","C"],"answer":0,"why":"short explanation in English"}]}]}`;
+  const nat = S.set.native, viet = nat === 'Vietnamese';
+  if (k === 'notes') return `You are a Mandarin teacher for a ${nat} speaker preparing for ${ver} level 3.\nFor each word below, give the everyday meaning at this level.\n- vi: ${nat} meaning, 1 to 5 words\n${viet ? '- hv: the Hán Việt reading of the characters. Use "" if there is no accepted reading. Do not guess.\n' : ''}- zh, py, en: one natural example of 6 to 14 characters, its pinyin and its English translation. ${known}\n- hook: one short memory hint in English.${viet ? ' Use the Hán Việt link when it helps, and warn when the Vietnamese cognate has a different meaning.' : ''}\n${rules}\nFormat: ${viet ? '{"type":"notes","items":[{"h":"结婚","vi":"kết hôn","hv":"kết hôn","zh":"他们明年结婚。","py":"Tāmen míngnián jiéhūn.","en":"They will get married next year.","hook":"Same word as Vietnamese kết hôn."}]}' : `{"type":"notes","items":[{"h":"结婚","vi":"meaning in ${nat}","zh":"他们明年结婚。","py":"Tāmen míngnián jiéhūn.","en":"They will get married next year.","hook":"结 is to tie: two people tie the knot."}]}`}\n\nWords:\n${list}`;
+  if (k === 'reading') return `Write two short Chinese readings for a level 3 ${ver} learner, 120 to 180 characters each: one everyday story and one notice, message or email. The situation is “${weekTheme(w)[0]}”. Use at least 12 of the target words in each, and these patterns once each: ${weekGrammar(w).map(g => g.pat).join('; ')}. ${known}\nPut one sentence in each entry of "lines". Add 4 questions to each text with 3 options. "answer" is the position of the right option, counting from 0. Vary it.\n${rules}\nFormat: ${exShape('reading', '{"zh":"…","py":"…","en":"…"}')}\n\nTarget words:\n${list}`;
+  if (k === 'dialogue') return `Write two natural spoken Chinese dialogues for level 3 ${ver} listening practice, 8 to 12 turns each, two speakers, both about “${weekTheme(w)[0]}”. After them the learner should be able to: ${weekTheme(w)[1].toLowerCase()}. Use at least 12 of the target words in each, and these patterns once each: ${weekGrammar(w).map(g => g.pat).join('; ')}. ${known}\n"s" is the speaker’s name in Chinese. Add 4 questions to each with 3 options. "answer" is the position of the right option, counting from 0. Vary it. Ask about purpose, place, time and attitude, as the exam does.\n${rules}\nFormat: ${exShape('dialogue', '{"s":"小月","zh":"…","py":"…","en":"…"}')}\n\nTarget words:\n${list}`;
+  if (k === 'grammar') return `List grammar points needed for ${ver} level 3 that are NOT in this list: ${allGrammar().map(g => g.t).join('; ')}.\nGive 11 to 22 points, easiest first. For each: t = name, use = when to use it in one or two plain English sentences, including the mistake ${S.set.native} speakers often make, pat = pattern, zh / py / en = one example. ${known}\n${rules}\nFormat: {"type":"grammar","items":[{"t":"…","use":"…","pat":"…","zh":"…","py":"…","en":"…"}]}`;
+  return `Write an original 30-question mock in the style of ${ver} level 3. Do not copy published exam papers. ${known}\nQuestions 1 to 12, listening: put the Chinese to be read aloud in "audio" and the question in "q".\nQuestions 13 to 24, reading: fill the blank, match the reply, short passage (put the passage inside "q").\nQuestions 25 to 30, writing: options are three word orders of one sentence and only one is correct.\nEach has 3 options. "answer" is the position of the right option, counting from 0. Spread the answers evenly. "why" explains the answer in one English sentence.\n${rules}\nFormat: {"type":"exercise","items":[{"kind":"mock","title":"Mock exam ${has('mock') + 1}","lines":[],"qs":[{"audio":"…","q":"…","options":["…","…","…"],"answer":2,"why":"…"}]}]}`;
+}
+function parsePack(text) {
+  let o = text;
+  if (typeof text === 'string') { const a = text.indexOf('{'), b = text.lastIndexOf('}'); if (a < 0 || b < a) throw Error('No JSON found. Paste the whole answer, from the first { to the last }.'); try { o = JSON.parse(text.slice(a, b + 1)); } catch (e) { throw Error('The JSON is broken (' + e.message + '). Ask for it again, or in two halves.'); } }
+  const str = (x, ...k) => x && k.every(f => typeof x[f] === 'string' && x[f].trim());
+  const ok = { notes: x => str(x, 'h', 'vi', 'zh'), grammar: x => str(x, 't', 'use', 'pat', 'zh', 'en'),
+    exercise: x => str(x, 'kind', 'title') && ['reading', 'dialogue', 'mock'].includes(x.kind) && Array.isArray(x.lines ||= []) && x.lines.every(l => str(l, 'zh')) && Array.isArray(x.qs) && x.qs.length && x.qs.every(q => str(q, 'q') && Array.isArray(q.options) && q.options.length > 1 && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length) };
+  if (!o || !ok[o.type] || !Array.isArray(o.items)) throw Error('This needs "type" set to notes, grammar or exercise, and an "items" list.');
+  const items = o.items.filter(ok[o.type]);
+  if (!items.length) throw Error('None of the items have the required fields. Check them against the prompt’s format line.');
+  return { type: o.type, items, skipped: o.items.length - items.length };
+}
+function addPack(p, week) {
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  S.packs[id] = { t: Date.now(), type: p.type, kind: p.items[0].kind || p.type, week, items: p.items }; save('pack-' + id);
+  return p.items.length;
+}
+const NEED = [
+  ['Exam date and version', 'Your registration page or test center. Set both on the Plan page.', 'Changes the word list and the daily pace', () => S.set.started],
+  ['A few lines about you', 'Languages, weak points, class times. Write it on the Advisor page.', 'Lets the advisor give specific advice', () => !!S.set.about.trim()],
+  ['Word notes for every week', 'Prompt 1 below, once a week or all at once.', 'Meanings in your language, examples', () => Array.from({ length: P.learnWeeks }, (_, i) => i + 1).every(w => has('notes', w) >= weekWords(w).length * .9)],
+  ['Readings and dialogues', 'Prompts 2 and 3 below, one of each a week.', 'Reading speed and listening in context', () => has('reading', packWeek()) > 0 && has('dialogue', packWeek()) > 0],
+  ['Three mock exams', 'Prompt 5 below, ready before the last two weeks.', 'Timing and exam habits', () => has('mock') >= 3],
+  ['An official sample paper', 'Free on chinesetest.cn. Sit it on paper and tell the advisor your section scores.', 'The only true check of exam format', () => isDone('n:paper')],
+  ['Your textbook’s lesson order', 'Optional. Type the lesson topics into “About you”.', 'Keeps advice in step with your class', () => isDone('n:book')]
+];
+V.content = () => {
+  const w = packWeek();
+  return `<div class="head"><span class="k">Content</span><h1 class="sub">What the app needs from you</h1><p class="dek">All ${P.words.length} words, 22 grammar points and three starter exercises are already in. These seven things make it yours.</p></div>
+  <div class="rail" style="margin-bottom:44px">${NEED.map((n, i) => `<div class="item" style="grid-template-columns:minmax(0,1fr) auto"><div><b style="font-weight:600">${n[0]}</b><p>${n[1]}</p><p class="small">${n[2]}</p></div>${i > 4 ? `<button class="btn ghost sm" data-act="need" data-k="${i === 5 ? 'n:paper' : 'n:book'}">${n[3]() ? 'Done' : 'Mark done'}</button>` : `<span class="chips"><span class="${n[3]() ? 'ok' : ''}">${n[3]() ? 'Ready' : 'Needed'}</span></span>`}</div>`).join('')}</div>
+  <h2 style="margin-bottom:8px">Prompts</h2><p class="dek" style="margin-bottom:18px">Copy one into any AI chat and paste the answer below${sample ? ', or let Claude make it here' : ''}. Weekly prompts already contain that week’s words.</p>
+  <label style="max-width:260px;margin-bottom:16px">Week<select id="week">${Array.from({ length: P.learnWeeks }, (_, i) => `<option value="${i + 1}" ${w === i + 1 ? 'selected' : ''}>${i + 1}. ${esc(weekTheme(i + 1)[0])}: ${has('notes', i + 1)} of ${weekWords(i + 1).length} notes</option>`).join('')}</select></label>
+  <div class="bento">${Object.entries(KINDS).map(([k, d], i) => `<section class="tile s6"><h2>${i + 1}. ${d.name}</h2><p>${d.why}</p><p class="small">${d.per ? `Week ${w}: ` : ''}${k === 'notes' ? `${has(k, w)} of ${weekWords(w).length} words` : `${has(k, w)} added`}</p><details><summary style="cursor:pointer" class="small">Read the prompt</summary><pre style="margin-top:10px">${esc(prompt(k, w))}</pre></details><div class="row end"><button class="btn ${sample ? 'ghost ' : ''}sm" data-act="copyp" data-k="${k}">Copy prompt</button>${sample ? `<button class="btn sm" data-act="make" data-k="${k}" ${ui.busy ? 'disabled' : ''}>${ui.busy === k ? esc(ui.prog || 'Making…') : 'Make it here'}</button>` : ''}</div></section>`).join('')}
+  <section class="tile s6"><h2>Paste an answer</h2><label>JSON from any of the prompts<textarea id="paste" data-draft="paste" rows="6" spellcheck="false">${esc(ui.drafts.paste || '')}</textarea></label><p id="pmsg" class="small" role="status">${esc(ui.pmsg || 'It is checked before anything is added.')}</p><div class="end"><button class="btn sm" data-act="import">Check and add</button></div></section></div>
+  ${Object.keys(S.packs).length ? `<h2 style="margin:44px 0 16px">Added so far</h2><div class="rail">${Object.entries(S.packs).filter(([, p]) => p.items.length).sort((a, b) => b[1].t - a[1].t).map(([id, p]) => `<div class="item" style="grid-template-columns:minmax(0,1fr) auto"><div><b style="font-weight:600">${esc(KINDS[p.kind]?.name || p.kind)}</b><p class="small">${plural(p.items.length, 'item')}${p.week ? `, week ${esc(p.week)}` : ''}</p></div><button class="btn ghost sm" data-act="delp" data-k="${id}">Remove</button></div>`).join('')}</div>` : ''}`;
+};
+
+function render() {
+  plan();
+  const f = document.activeElement?.id, open = view === 'plan' ? [...document.querySelectorAll('.rail details')].map(d => d.open) : [];
+  $('#main').innerHTML = V[view]();
+  if (view === 'plan' && render.v === 'plan') document.querySelectorAll('.rail details').forEach((d, i) => { if (i in open) d.open = open[i]; });
+  render.v = view;
+  document.querySelectorAll('#tabs a').forEach(a => a.toggleAttribute('aria-current', a.hash === '#' + view) );
+  document.querySelectorAll('#tabs a[aria-current]').forEach(a => a.setAttribute('aria-current', 'page'));
+  document.body.classList.toggle('setup', view === 'setup');
+  $('.brand b').textContent = S.set.name ? S.set.name + '’s HSK 3' : 'HSK 3';
+  $('#navsub').textContent = `week ${P.week} of ${P.weeks}`;
+  const c = $('#chat'); if (c) c.scrollTop = c.scrollHeight;
+  if (f && $('#' + f)) $('#' + f).focus({ preventScroll: true });
+}
+const route = () => { const v = location.hash.slice(1); view = SOLO && !S.set.started ? 'setup' : V[v] && v !== 'setup' ? v : 'today'; ui.reset = false; render(); scrollTo(0, 0); };
+
+/* ---------- player: flashcards, drills, exercises ---------- */
+const dlg = $('#player');
+let R = null;
+const frame = (i, n, body, extra = '') => { dlg.innerHTML = `<div class="top"><button class="btn ghost sm" data-act="close">Close</button><div class="bar"><i style="width:${n ? i / n * 100 : 100}%"></i></div>${extra}<span class="small">${Math.min(i + 1, n)} / ${n}</span></div>${body}`; if (!dlg.open) dlg.showModal(); };
+function study(extra) {
+  plan(); if (!S.set.started) { location.hash = '#plan'; toast('Choose your dates first'); return; }
+  const news = P.left.slice(0, P.newToday), rev = shuffle(P.reviews);
+  let q = []; const gap = news.length ? Math.max(1, Math.floor(rev.length / news.length)) : 1;   // mix new words between reviews
+  while (rev.length || news.length) { q.push(...rev.splice(0, gap)); if (news.length) q.push(news.shift()); }
+  if (extra || !q.length) q = P.left.slice(0, 10);
+  if (!q.length) { toast('Every word is learned and nothing is due'); return; }
+  R = { mode: 'cards', q, i: 0, seen: new Set(), undo: null, shown: false, n: 0, r: 0, ok: 0 }; card();
+}
+function card() {
+  if (R.i >= R.q.length) { const { n, r, ok } = R; return finish('Session done', `${plural(n, 'new word')}, ${plural(r, 'review')}${r ? `, ${Math.round(ok / r * 100)}% remembered` : ''}.`); }
+  const w = R.q[R.i], isNew = !learned(w[0]) && !isBase(w), n = noteOf(w[0]), c = seed(w), show = R.shown || isNew; R.isNew = isNew;
+  frame(R.i, R.q.length, `<div class="face"><span class="k">${isNew ? 'New word' : learned(w[0]) ? 'Review' : 'Quick check'}</span><div class="big ${w[0].length > 3 ? 'long' : ''}" lang="zh">${w[0]}</div>
+    ${show ? `<div class="py">${esc(w[1])}</div><div class="en">${esc(w[2])}</div>${n ? `<div>${esc(n.vi)}${n.hv ? ` <span class="small">Hán Việt: ${esc(n.hv)}</span>` : ''}</div><div class="ex"><p class="zh" lang="zh">${esc(n.zh)}</p><p class="small">${esc(n.py)}<br>${esc(n.en)}</p>${n.hook ? `<p class="small" style="margin-top:8px">${esc(n.hook)}</p>` : ''}</div>` : ''}<div class="row">${say(w[0])}${n ? `<button class="btn ghost sm" data-say="${esc(n.zh)}">Play sentence</button>` : ''}</div>` : '<p class="small">Say it aloud, then check.</p>'}</div>
+    ${show ? `<div class="grades">${['Again', 'Hard', 'Good', 'Easy'].map((g, i) => `<button class="btn ${i === 2 ? '' : 'ghost'}" data-act="grade" data-k="${i}">${g}<small>${span(next(c, i))}</small></button>`).join('')}</div>` : '<button class="btn" style="width:100%" data-act="show">Show answer</button>'}
+    <p class="small" style="margin-top:12px;text-align:center">${show ? 'Keys 1 to 4' : 'Space to show'}</p>`, R.undo ? '<button class="btn ghost sm" data-act="undo">Undo</button>' : '');
+  if (show && voice) speak(w[0]);
+}
+function grade(g) {
+  const w = R.q[R.i], h = w[0], prev = S.cards[h], first = !R.seen.has(h), d = {};
+  setCard(h, next(seed(w), g)); R.seen.add(h);
+  if (first) { if (R.isNew) d.n = 1; else { d.r = 1; if (g) d.ok = 1; } for (const k in d) R[k] += d[k]; bump(d); }
+  if (g === 0) R.q.splice(Math.min(R.q.length, R.i + 4), 0, w);
+  R.undo = { h, prev, d, first, g, at: R.i }; R.i++; R.shown = false; card();
+}
+function undo() {
+  const u = R.undo; if (!u) return;
+  if (u.g === 0) R.q.splice(R.q.indexOf(R.q[u.at], u.at + 1), 1);
+  setCard(u.h, u.prev ? [...u.prev.slice(0, 5), Date.now()] : [0, 0, 2.4, 0, 0, Date.now()]);
+  if (u.first) { R.seen.delete(u.h); const l = S.log[today()]; for (const k in u.d) { l[k] -= u.d[k]; R[k] -= u.d[k]; } save('log'); }
+  R.i = u.at; R.undo = null; R.shown = true; card();
+}
+const TONES = ['āáǎà', 'ēéěè', 'īíǐì', 'ōóǒò', 'ūúǔù', 'ǖǘǚǜ'];
+function wrongTones(py) {
+  const out = new Set(), marks = [...py].map((c, i) => [TONES.findIndex(t => t.includes(c)), i]).filter(m => m[0] >= 0);
+  for (let k = 0; k < 60 && out.size < 3 && marks.length; k++) { const a = [...py]; for (const [t, i] of marks) if (marks.length === 1 || Math.random() < .6) a[i] = TONES[t][Math.random() * 4 | 0]; const s = a.join(''); if (s !== py) out.add(s); }
+  return [...out];
+}
+function drill(kind, unit) {
+  plan(); const heard = voice || tts;
+  if (kind === 'listen' && !heard) return toast('No Chinese voice on this device. Add one in your system speech settings.');
+  if (kind === 'unit') unit = +unit || Math.min(P.week, P.learnWeeks);
+  const known = P.words.filter(w => learned(w[0]) || isBase(w)), from = unit ? weekWords(unit).filter(w => learned(w[0])) : known;
+  if (unit && from.length < 10) return toast('Learn at least ten words of this unit first');
+  const kinds = kind === 'unit' ? ['mean', 'tone', ...(heard ? ['listen'] : [])] : [kind], tonal = w => wrongTones(w[1]).length === 3;
+  const qs = shuffle(from.filter(w => kind !== 'tone' || tonal(w))).slice(0, unit ? 20 : 10).map((w, i) => {
+    let k = kinds[i % kinds.length], opts; if (k === 'tone' && !tonal(w)) k = 'mean';
+    if (k === 'tone') opts = shuffle([w[1], ...wrongTones(w[1])]);
+    else { const f = k === 'listen' ? 0 : 2, near = shuffle(known.filter(x => x[f] !== w[f] && x[1] !== w[1])).sort((a, b) => Math.abs(a[0].length - w[0].length) - Math.abs(b[0].length - w[0].length)); opts = shuffle([w[f], ...near.slice(0, 3).map(x => x[f])]); }
+    return { w, q: k === 'listen' ? '' : w[0], big: true, audio: k === 'listen' ? w[0] : '', options: opts, answer: opts.indexOf(k === 'tone' ? w[1] : k === 'listen' ? w[0] : w[2]), why: `${w[0]}  ${w[1]}  ${w[2]}` };
+  });
+  R = { mode: 'quiz', kind, unit, qs, i: 0, right: 0, picked: null }; quiz();
+}
+
+/* Speaking: hear it, say it, and where the browser can listen, see which characters it heard. */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function speakRun() {
+  plan(); const w = Math.min(P.week, P.learnWeeks), n = Object.values(S.packs).filter(p => p.type === 'notes').flatMap(p => p.items).filter(x => learned(x.h));
+  const g = Array.from({ length: w }, (_, i) => weekGrammar(i + 1)).flat(), ex = exercises().filter(x => x.kind !== 'mock').flatMap(x => x.lines).filter(l => l.py && l.en && l.zh.length < 20);
+  R = { mode: 'speak', q: shuffle([...shuffle(n).slice(0, 10), ...g.slice(-6), ...shuffle(ex).slice(0, 5)]).slice(0, 5), i: 0, heard: null }; speakCard(); speak(R.q[0].zh);
+}
+function heardMarks(zh, heard) {                      // longest common subsequence marks the characters that came through
+  const a = [...zh], b = [...heard], m = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0));
+  for (let i = a.length; i--;) for (let j = b.length; j--;) m[i][j] = a[i] === b[j] ? m[i + 1][j + 1] + 1 : Math.max(m[i + 1][j], m[i][j + 1]);
+  const ok = a.map(() => false); for (let i = 0, j = 0; i < a.length && j < b.length;) a[i] === b[j] ? (ok[i++] = true, j++) : m[i + 1][j] >= m[i][j + 1] ? i++ : j++;
+  return a.map((c, i) => [c, ok[i] || !/\p{Script=Han}/u.test(c)]);
+}
+function speakCard() {
+  if (R.i >= R.q.length) return finish('Speaking done', 'Five sentences aloud. Tomorrow’s will be different.');
+  const x = R.q[R.i], mic = SR && !ui.nomic, m = R.heard === null ? null : heardMarks(x.zh, R.heard);
+  frame(R.i, R.q.length, `<div class="face"><p class="zh" lang="zh" style="font-size:30px">${m ? m.map(([c, ok]) => ok ? esc(c) : `<span class="bad">${esc(c)}</span>`).join('') : esc(x.zh)}</p><p class="py">${esc(x.py)}</p><p class="small">${esc(x.en)}</p>
+    <div class="row">${say(x.zh)}${mic ? `<button class="btn ${m ? 'ghost' : ''}" data-act="rec" ${R.rec ? 'disabled' : ''}>${R.rec ? 'Listening…' : m ? 'Try again' : 'Record me'}</button>` : ''}</div>
+    <p class="small" role="status">${m ? (m.every(z => z[1]) ? 'Every character came through.' : 'Red characters did not come through. A word that sounds the same can also cause this.') : mic ? 'Listen, then say it at the same speed.' : 'Listen, repeat it aloud twice, then continue.'}</p></div>
+    <button class="btn ${mic && !m ? 'ghost' : ''}" style="width:100%" data-act="spoke">${mic ? 'Continue' : 'I said it'}</button>`);
+}
+function record() {
+  window.speechSynthesis?.cancel?.(); const run = R, rec = new SR(); rec.lang = 'zh-CN'; rec.interimResults = false; run.rec = rec; speakCard();
+  rec.onresult = e => { if (R === run) run.heard = e.results[0][0].transcript; };
+  rec.onerror = e => { if (['not-allowed', 'service-not-allowed', 'audio-capture'].includes(e.error)) { ui.nomic = true; toast('The microphone is not available here. Repeat aloud and continue.'); } else if (e.error !== 'aborted') toast('I did not catch that. Try once more.'); };
+  rec.onend = () => { if (R === run) { run.rec = null; speakCard(); } };
+  try { rec.start(); } catch { run.rec = null; ui.nomic = true; speakCard(); }
+}
+function openEx(id) {
+  const x = exercises().find(e => e.id === id); if (!x) return;
+  R = { mode: 'quiz', kind: x.kind, x, qs: x.qs, i: 0, right: 0, picked: null, text: x.kind !== 'dialogue', help: false, miss: [] };
+  x.lines.length ? lines() : quiz();
+}
+function lines() {
+  const x = R.x;
+  frame(0, R.qs.length, `<h2>${esc(x.title)}</h2><div class="row" style="margin:14px 0">${x.kind === 'dialogue' ? `<button class="btn ghost sm" data-act="text">${R.text ? 'Hide text' : 'Show text'}</button>` : ''}<button class="btn ghost sm" data-act="help">${R.help ? 'Hide pinyin and English' : 'Show pinyin and English'}</button></div>
+  ${x.kind === 'dialogue' && !R.text ? '<p class="small">Listen to each line first, then show the text.</p>' : ''}
+  ${x.lines.map(l => `<div class="line">${say(l.zh)}<div>${l.s ? `<span class="small">${esc(l.s)}</span>` : ''}${R.text ? `<p class="zh" lang="zh">${esc(l.zh)}</p>` : '<p class="zh" aria-hidden="true">· · ·</p>'}${R.help ? `<p class="small">${esc(l.py)}<br>${esc(l.en)}</p>` : ''}</div></div>`).join('')}
+  <button class="btn" style="width:100%;margin-top:16px" data-act="toq">Answer ${plural(R.qs.length, 'question')}</button>`);
+}
+function quiz() {
+  if (R.i >= R.qs.length) {
+    if (R.x) { markDone('x:' + R.x.id); bump({ [{ reading: 'rd', dialogue: 'dl', mock: 'mk' }[R.kind]]: 1 }); }
+    if (!R.x && !R.unit) bump({ ['d_' + R.kind]: 1 });
+    if (R.unit) { const pass = R.right / R.qs.length >= .8; bump({ ck: 1 }); if (pass) markDone('u:' + R.unit); return finish(pass ? `Unit ${R.unit} passed` : `${R.right} of ${R.qs.length} right`, pass ? `${R.right} of ${R.qs.length} right.` : 'You need 80%. The words you missed are back in today’s reviews, so try again after them.'); }
+    return finish(`${R.right} of ${R.qs.length} right`, R.x ? 'Marked as done. Open it again any time.' : R.right === R.qs.length ? 'All correct.' : 'The ones you missed are back in today’s reviews.');
+  }
+  const q = R.qs[R.i], p = R.picked;
+  frame(R.i, R.qs.length, `<div class="face" style="min-height:300px">${q.audio ? `<button class="btn" data-say="${esc(q.audio)}">${SPK} Play</button>` : ''}${q.q ? (q.big ? `<div class="big ${q.q.length > 3 ? 'long' : ''}" lang="zh">${esc(q.q)}</div>` : `<h3 lang="zh" style="font-weight:500;line-height:1.5;white-space:pre-wrap">${esc(q.q)}</h3>`) : ''}
+  <div class="opts" lang="zh">${q.options.map((o, i) => `<button data-act="pick" data-k="${i}" ${p === null ? '' : 'disabled'} class="${p === null ? '' : i === q.answer ? 'yes' : i === p ? 'no' : ''}">${esc(o)}</button>`).join('')}</div>
+  ${p === null ? '' : `<p style="margin-top:8px"><b>${p === q.answer ? 'Correct.' : 'Not quite.'}</b> ${esc(q.why)}</p>`}</div>
+  ${p === null ? '' : '<button class="btn" style="width:100%;margin-top:14px" data-act="nextq">Continue</button>'}`);
+  if (q.audio && p === null) speak(q.audio);
+}
+function pick(i) {
+  if (R.picked !== null) return; const q = R.qs[R.i], ok = i === q.answer; R.picked = i; if (ok) R.right++;
+  bump({ q: 1, qok: ok ? 1 : 0, lis: q.audio || R.kind === 'dialogue' ? 1 : 0 });
+  if (!ok && q.w) { const c = seed(q.w); setCard(q.w[0], [P.t, Math.min(c[1], 2), c[2], Math.max(1, c[3]), c[4] + 1, Date.now()]); }
+  quiz();
+}
+function finish(t, s) { dlg.innerHTML = `<div class="face"><h2 style="font-size:40px">${t}</h2><p>${s}</p><div class="row" style="margin-top:14px"><button class="btn" data-act="close">Back</button></div></div>`; R = { mode: 'end' }; flush(); }
+dlg.addEventListener('close', () => { R?.rec?.abort?.(); R = null; window.speechSynthesis?.cancel?.(); render(); });
+
+/* ---------- advisor and generation ---------- */
+const errText = e => ({ not_granted: 'You have not allowed this page to use Claude.', rate_limited: 'Claude is busy or your limit is reached. Try again in a few minutes.' })[e?.code] || 'Something went wrong. Try again.';
+function brief() {
+  const w = weekWords(P.week).map(x => x[0]).join('、'), r = last(7, 'r');
+  return `You are a warm, direct HSK coach inside a study app. Explain in ${S.set.lang}. Always give Chinese with pinyin and a translation. Use plain text: no markdown, no tables, no asterisks. Keep answers under 180 words unless asked for more. Base advice on the data below, and say so when it is too thin to judge. When quizzing, ask one question and wait. Do not state exam rules or dates as fact; send the learner to chinesetest.cn for those.
+Learner data:
+Goal: HSK 3 (${S.set.track === 'new' ? 'HSK 3.0' : 'HSK 2.0'}) on ${iso(P.exam)}, ${P.exam - P.t} days away. Week ${P.week} of ${P.weeks}, unit “${weekTheme(P.week)[0]}”. Plan started: ${S.set.started}.
+Words: ${P.target.length - P.left.length} of ${P.target.length} new words learned. Required pace ${P.pace} a day, ${S.set.minutes} minutes a day, rest days: ${S.set.rest.map(i => DAYS[i]).join(', ') || 'none'}.
+Today: ${P.newToday} new and ${P.reviews.length} reviews left. Last 7 days: ${last(7, 'n')} new, ${r} reviews, recall ${r ? Math.round(last(7, 'ok') / r * 100) + '%' : 'unknown'}, ${last(7, 'lis')} listening questions, ${last(7, 'sp')} sentences spoken.
+Slipping words: ${weakWords(12).map(x => `${x[0]} (${S.cards[x[0]][4]} misses)`).join(', ') || 'none yet'}.
+This week’s words: ${w || 'none, revision weeks'}.
+This week’s grammar: ${weekGrammar(Math.min(P.week, P.learnWeeks)).map(g => g.t).join('; ')}.
+Weak skills: ${S.set.weak.map(x => WEAK[x]).join(', ') || 'not given'}. Name: ${S.set.name || 'not given'}.
+About the learner: ${S.set.about || 'not given'}.`;
+}
+async function ask(t) {
+  t = t.trim(); if (!t) return;
+  if (SOLO) return copy(brief() + '\n\nLearner says: ' + t);
+  if (!sample || ui.busy) return;
+  ui.chat.push({ role: 'user', content: t }); ui.drafts.ask = ''; ui.busy = 'ask';
+  const hist = ui.chat.slice(-12); while (hist[0].role !== 'user') hist.shift();
+  const msgs = hist.map((m, i) => i ? m : { role: 'user', content: brief() + '\n\nLearner says: ' + m.content });
+  const a = { role: 'assistant', content: 'Thinking…' }; ui.chat.push(a); render();
+  try { const r = await sample(msgs, { cache: false, onText: ({ text }) => { a.content = text; const p = $('#chat p:last-child'); if (p) { p.textContent = text; p.parentNode.scrollTop = 1e6; } } }); a.content = r.text; }
+  catch (e) { ui.chat.splice(-2); ui.drafts.ask = t; toast(errText(e)); }
+  ui.busy = ''; if (view === 'advisor') render();
+}
+async function make(k) {
+  if (ui.busy || !sample) return; const w = packWeek(), per = KINDS[k].per; ui.busy = k; ui.prog = 'Making…'; render(); let n = 0;
+  try {
+    const jobs = [];
+    if (k === 'notes') { const todo = weekWords(w).filter(x => !noteOf(x[0])); for (let i = 0; i < todo.length; i += 16) jobs.push(todo.slice(i, i + 16)); if (!jobs.length) toast('Every word this week has notes'); } else jobs.push(undefined);
+    for (const [i, j] of jobs.entries()) { ui.prog = jobs.length > 1 ? `Part ${i + 1} of ${jobs.length}` : 'Making…'; if (view === 'content') render(); n += addPack(parsePack(await sample.json(prompt(k, w, j))), per ? w : 0); }
+    if (n) toast(`${plural(n, 'item')} added`);
+  } catch (e) { toast((n ? `${n} added, then it stopped. ` : '') + (e?.code ? errText(e) : e.message)); }
+  ui.busy = ''; if (view === 'content') render();
+}
+const CAL = 'Google Calendar';
+const calCall = async (tool, input) => (await mcp.callTool(CAL, tool, input)).payload;
+async function remind(remove) {
+  if (ui.busy) return; ui.busy = 'remind'; render();
+  try {
+    const old = S.set.event;
+    if (old?.id) { await calCall('delete_event', { eventId: old.id, notificationLevel: 'NONE' }); setSet({ event: null }); }
+    if (!remove) { let p = await calCall('create_event', eventData()); if (typeof p === 'string') try { p = JSON.parse(p); } catch { /* keep text */ } setSet({ event: { id: p?.id || p?.event?.id || p?.eventId || '', time: S.set.time } }); }
+    toast(remove ? (old?.id ? 'Reminder removed' : 'Delete the event in Google Calendar') : old && !old.id ? 'Added. Delete the older event in Google Calendar.' : 'Reminder added to your calendar');
+    if (remove) setSet({ event: null });
+  } catch (e) { toast(e?.code === 'server_not_connected' ? 'Connect Google Calendar in Claude first.' : 'Google Calendar did not accept it. Check the calendar before you retry.'); }
+  ui.busy = ''; render();
+}
+const setSet = o => { S.set = { ...S.set, ...o, t: Date.now() }; save('set'); };
+
+/* ---------- events ---------- */
+const A = {
+  study: () => study(S.set.started && !P.newToday && !P.reviews.length), close: () => dlg.close(), show: () => { R.shown = true; card(); }, grade: k => grade(+k), undo,
+  drill: k => drill(k), unit: k => drill('unit', k), ex: openEx, speakrun: speakRun, rec: record, spoke: () => { R.rec?.abort(); R.rec = null; R.i++; R.heard = null; bump({ sp: 1 }); speakCard(); if (R.mode === 'speak') speak(R.q[R.i].zh); },
+  gopen: () => $('#gram')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), text: () => { R.text = !R.text; lines(); }, help: () => { R.help = !R.help; if (R.help) R.text = true; lines(); }, toq: quiz, pick: k => pick(+k), nextq: () => { R.i++; R.picked = null; quiz(); },
+  rest: k => { const i = +k, r = S.set.rest; if (!r.includes(i) && r.length > 4) return toast('Keep at least two study days'); setSet({ rest: r.includes(i) ? r.filter(x => x !== i) : [...r, i] }); render(); },
+  weak: k => { const w = S.set.weak; setSet({ weak: w.includes(k) ? w.filter(x => x !== k) : [...w, k] }); render(); },
+  begin: () => { setSet({ started: true }); docNames().forEach(n => dirty.add(n)); toast('Plan started'); if (location.hash === '#today' || !location.hash) route(); else location.hash = '#today'; },
+  ics: () => { download('hsk-study.ics', icsFile(), 'text/calendar'); toast('Open the file to add it to your calendar'); },
+  backup: () => { download(`hsk3-backup-${iso(P.t)}.json`, JSON.stringify({ app: 'hsk3', ...S }), 'application/json'); toast('Backup saved'); }, pickfile: () => $('#restore').click(),
+  theme: () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'),
+  remind: () => remind(false), unremind: () => remind(true),
+  gram: k => { markDone('g:' + k, !isDone('g:' + k)); render(); }, need: k => { markDone(k, !isDone(k)); render(); },
+  know: h => { const w = WORDS.find(x => x[0] === h); setCard(h, learned(h) ? [0, 0, 2.4, 0, 0, Date.now()] : [P.t + 7 + Math.random() * 14 | 0, 14, 2.4, 1, 0, Date.now()]); plan(); $('#rows').innerHTML = wordRows(); },
+  more: () => { ui.n += 60; $('#rows').innerHTML = wordRows(); }, seg: (k, b) => { ui[b.dataset.n] = k; ui.n = 60; render(); },
+  ask: k => ask(ASKS[k]), clear: () => { ui.chat = []; render(); },
+  copyp: k => copy(prompt(k, packWeek())), make,
+  import: () => { try { const p = parsePack($('#paste').value), n = addPack(p, p.type === 'grammar' || p.items[0].kind === 'mock' ? 0 : packWeek()); ui.drafts.paste = ''; ui.pmsg = `${plural(n, 'item')} added${p.skipped ? `, ${p.skipped} skipped because fields were missing` : ''}.`; } catch (e) { ui.pmsg = e.message; } render(); },
+  delp: id => { S.packs[id] = { t: Date.now(), type: S.packs[id].type, kind: S.packs[id].kind, items: [] }; save('pack-' + id); render(); toast('Removed'); },
+  reset: () => { if (!ui.reset) { ui.reset = true; return render(); } setSet({ epoch: Date.now() }); prune(); ui.reset = false; docNames().forEach(n => dirty.add(n)); save(); toast('Progress erased. Your content is kept.'); render(); }
+};
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-say]'); if (s) return void speak(s.dataset.say);
+  const b = e.target.closest('[data-act]'); if (b && !b.disabled) { A[b.dataset.act](b.dataset.k, b); }
+});
+document.addEventListener('submit', e => { e.preventDefault(); if (e.target.id === 'askf') ask($('#askt').value); });
+document.addEventListener('input', e => {
+  if (e.target.id === 'q') { ui.q = e.target.value; ui.n = 60; $('#rows').innerHTML = wordRows(); }
+  if (e.target.dataset.draft) { ui.drafts[e.target.dataset.draft] = e.target.value; try { localStorage.setItem(KEY + '-drafts', JSON.stringify(ui.drafts)); } catch { /* optional */ } }
+});
+document.addEventListener('change', e => {
+  const { id, value } = e.target;
+  if (id === 'week') { ui.week = +value; render(); }
+  if (['about', 'lang', 'time'].includes(id) && (value || id === 'about')) { setSet({ [id]: value }); if (id === 'time') render(); }
+  if (id === 'minutes') { setSet({ minutes: Math.min(180, Math.max(10, +value || 40)) }); render(); }
+  if (id === 'track') { setSet({ track: value }); render(); }
+  if (id === 'name') { setSet({ name: value.trim() }); render(); }
+  if (id === 'level') { setSet({ level: value }); render(); }
+  if (id === 'native') { setSet({ native: value, lang: value === 'English' ? 'English' : 'English and ' + value }); render(); }
+  if (id === 'restore' && e.target.files[0]) restore(e.target.files[0]);
+  if ((id === 'start' || id === 'exam') && value) {
+    const s = id === 'start' ? value : S.set.start, x = id === 'exam' ? value : S.set.exam;
+    if (fromIso(x) - fromIso(s) < 21 || fromIso(x) - fromIso(s) > 400) { toast('Leave between 3 weeks and 13 months before the exam'); return render(); }
+    setSet({ [id]: value }); render();
+  }
+});
+document.addEventListener('keydown', e => {
+  if (!dlg.open || !R || e.metaKey || e.ctrlKey) return; const btn = e.target.closest('button') && (e.key === ' ' || e.key === 'Enter');
+  if (R.mode === 'cards') { const open = R.shown || R.isNew; if (!open && e.key === ' ') { e.preventDefault(); A.show(); } else if (open && '1234'.includes(e.key)) grade(+e.key - 1); else if (e.key === 'z') undo(); }
+  else if (R.mode === 'quiz' && !btn) { const n = +e.key; if (R.picked === null && n && $(`[data-act=pick][data-k="${n - 1}"]`)) pick(n - 1); else if (R.picked !== null && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); A.nextq(); } }
+});
+const setTheme = t => { document.documentElement.dataset.theme = t; $('#theme').textContent = t === 'dark' ? 'Light' : 'Dark'; $('#theme').setAttribute('aria-label', `Switch to ${t === 'dark' ? 'light' : 'dark'} mode`); try { localStorage.setItem(KEY + '-theme', t); } catch { /* optional */ } };
+if (SOLO) { let t = 'light'; try { t = localStorage.getItem(KEY + '-theme') === 'dark' ? 'dark' : 'light'; } catch { /* light */ } setTheme(t); }
+addEventListener('hashchange', route);
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden) return void flush();
+  if (sync) try { await pull(); } catch { /* offline: keep the local copy */ }
+  if (!dlg.open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) render();
+});
+
+(async () => {
+  try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o) { S.set = { ...S.set, ...o.set }; for (const k of ['cards', 'log', 'done', 'packs']) S[k] = o[k] || {}; } ui.drafts = JSON.parse(localStorage.getItem(KEY + '-drafts') || '{}'); } catch { /* start fresh */ }
+  try { if (SOLO) WORDS = window.HSK_WORDS; else { const r = await fetch('words.json'); if (!r.ok) throw 0; WORDS = await r.json(); } WORDS.forEach((w, i) => RANK.set(w, i)); }
+  catch { $('#main').innerHTML = '<h1 class="sub">The word list did not load</h1><p class="dek">Check your connection and reload the page.</p>'; return; }
+  route(); connect();
+})();
+}
+</script>
+</body>
+</html>

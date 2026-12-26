@@ -1,5 +1,6 @@
 {
 'use strict';
+const SOLO = !!window.STANDALONE;                          // single-file build: no Claude services, light first, own backup
 /* ---------- helpers ---------- */
 const $ = (s, r = document) => r.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -12,7 +13,8 @@ const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], BY = ['MO', 'TU'
 const shuffle = a => { a = [...a]; for (let i = a.length; i > 1;) { const j = Math.random() * i-- | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const toast = t => { const e = $('#toast'); e.textContent = t; try { e.hidePopover(); e.showPopover(); } catch { /* older browser: shows under the dialog */ } e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 3200); };
-const copy = async t => { try { await navigator.clipboard.writeText(t); toast('Copied'); } catch { toast('Copy was blocked. Select the text and copy it by hand.'); } };
+const copy = async t => { try { try { await navigator.clipboard.writeText(t); } catch { oldCopy(t); } toast('Copied'); } catch { toast('Copy was blocked. Select the text and copy it by hand.'); } };
+const oldCopy = t => { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); if (!ok) throw 0; };
 const SPK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9.5v5h3.5L13 18V6L8.5 9.5zM16.5 9a4.2 4.2 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg>';
 const say = t => `<button class="say" data-say="${esc(t)}" aria-label="Play audio">${SPK}</button>`;
 
@@ -20,10 +22,10 @@ const say = t => `<button class="say" data-say="${esc(t)}" aria-label="Play audi
    card = [due day, interval, ease, reps, lapses, saved at]. reps 0 means not learned. */
 const now0 = dayOf();
 const S = {
-  set: { t: 0, started: false, start: iso(now0), exam: iso(now0 + 91), track: 'new', rest: [6], minutes: 40, time: '20:30', lang: 'English and Vietnamese', about: '', epoch: 0, event: null },
+  set: { t: 0, started: false, start: iso(now0), exam: iso(now0 + 91), track: 'new', rest: [6], minutes: 50, time: '20:30', lang: 'English and Vietnamese', native: 'Vietnamese', name: '', level: 'h1', weak: [], about: '', epoch: 0, event: null },
   cards: {}, log: {}, done: {}, packs: {}
 };
-const KEY = 'hsk3-app', SHARDS = 4;
+const KEY = SOLO ? 'hsk3-solo' : 'hsk3-app', SHARDS = 4;
 let WORDS = [], RANK = new Map(), sync = null, dirty = new Set(), view = 'today', ui = { q: '', lvl: 'all', st: 'all', n: 60, week: 0, chat: [], busy: '', drafts: {} };
 const shard = h => 'cards' + h.charCodeAt(0) % SHARDS;
 const docNames = () => ['set', 'log', 'done', ...Array.from({ length: SHARDS }, (_, i) => 'cards' + i), ...Object.keys(S.packs).map(k => 'pack-' + k)];
@@ -88,6 +90,7 @@ async function connect() {
 /* ---------- words and plan ---------- */
 const lvl = w => w[S.set.track === 'new' ? 3 : 4];
 const deck = () => WORDS.filter(lvl);
+const isBase = w => lvl(w) <= (S.set.level === 'h2' ? 2 : 1);          // counts as known at the start, still checked once
 const learned = h => (S.cards[h]?.[3] || 0) > 0;
 const today = () => dayOf();
 const resting = n => S.set.rest.includes(wd(n));
@@ -96,19 +99,19 @@ function plan() {
   const t = today(), start = fromIso(S.set.start), exam = Math.max(fromIso(S.set.exam), start + 14);
   const weeks = Math.ceil((exam - start) / 7), learnWeeks = Math.max(1, weeks - 2);      // last two weeks: revision and mocks
   const learnEnd = start + learnWeeks * 7;
-  const words = deck(), base = words.filter(w => lvl(w) === 1);
-  const units = buildUnits(words), target = units.flat();
+  const words = deck(), base = words.filter(isBase);
+  const all = buildUnits(words.filter(w => !isBase(w))), units = all.filter(u => u.length), themes = THEMES.filter((_, i) => all[i].length), target = units.flat();
   const left = target.filter(w => !learned(w[0])), doneToday = S.log[t]?.n || 0;
   let studyDays = 0; for (let d = Math.max(t, start); d < learnEnd; d++) if (!resting(d)) studyDays++;
   const pace = studyDays ? Math.ceil((left.length + doneToday) / studyDays) : Math.min(15, left.length);
   const newToday = resting(t) || t < start ? 0 : Math.min(left.length, Math.max(0, pace - doneToday));
-  // HSK 1 counts as known, but every word is checked once during the first three weeks.
-  const per = Math.ceil(base.length / 21), checks = base.filter((w, i) => !S.cards[w[0]] && start + (i / per | 0) <= t);
+  // Known levels are still checked once: over three weeks, or ten days if the learner calls them shaky.
+  const per = Math.ceil(base.length / (S.set.level === 'shaky' ? 10 : 21)), checks = base.filter((w, i) => !S.cards[w[0]] && start + (i / per | 0) <= t);
   const due = words.filter(w => learned(w[0]) && S.cards[w[0]][0] <= t);
   const perWeek = Math.ceil(target.length / learnWeeks);
   const week = Math.min(weeks, Math.max(1, Math.floor((t - start) / 7) + 1));
   const reviews = t < start ? [] : [...due, ...checks];
-  return P = { t, start, exam, weeks, learnWeeks, learnEnd, words, units, base, target, left, pace, newToday, reviews, perWeek, week, minutes: Math.round(newToday * 1.5 + reviews.length * .25) };
+  return P = { t, start, exam, weeks, learnWeeks, learnEnd, words, units, themes, base, target, left, pace, newToday, reviews, perWeek, week, minutes: Math.round(newToday * 1.5 + reviews.length * .25) };
 }
 /* General words top up the smaller units, so weeks stay about the same size. */
 function buildUnits(words) {
@@ -122,11 +125,11 @@ function buildUnits(words) {
 }
 const weekTheme = w => {
   if (w > P.learnWeeks) return ['Revision and mocks', 'Sit a full paper on time'];
-  if (P.learnWeeks === THEMES.length) return THEMES[w - 1];
+  if (P.learnWeeks === P.units.length) return P.themes[w - 1];
   const ws = weekWords(w), at = x => P.units.findIndex(u => u.includes(x)), a = at(ws[0]), b = at(ws.at(-1));
-  return a === b || a < 0 ? THEMES[Math.max(0, a)] : [THEMES[a][0] + ' to ' + THEMES[b][0].toLowerCase(), THEMES[b][1]];
+  return a === b || a < 0 ? P.themes[Math.max(0, a)] : [P.themes[a][0] + ' to ' + P.themes[b][0].toLowerCase(), P.themes[b][1]];
 };
-const weekWords = w => w > P.learnWeeks ? [] : P.learnWeeks === THEMES.length ? P.units[w - 1] : P.target.slice((w - 1) * P.perWeek, w * P.perWeek);
+const weekWords = w => w > P.learnWeeks ? [] : P.learnWeeks === P.units.length ? P.units[w - 1] : P.target.slice((w - 1) * P.perWeek, w * P.perWeek);
 const allGrammar = () => [...GRAMMAR, ...Object.values(S.packs).filter(p => p.type === 'grammar').flatMap(p => p.items)];
 const weekGrammar = w => { const g = allGrammar(), n = Math.ceil(g.length / P.learnWeeks); return g.slice((w - 1) * n, w * n); };
 const exercises = () => [...EXERCISES, ...Object.entries(S.packs).filter(([, p]) => p.type === 'exercise').flatMap(([k, p]) => p.items.map((x, i) => ({ ...x, id: k + '-' + i })))];
@@ -148,13 +151,18 @@ function next(card, g) {
   ivl = Math.min(ivl, g ? cap : 0);
   return [P.t + ivl, ivl, Math.round(ease * 100) / 100, reps + 1, lapses, Date.now()];
 }
-const seed = w => S.cards[w[0]]?.[3] ? S.cards[w[0]] : lvl(w) === 1 ? [P.t, 6, 2.4, 0, 0, 0] : null;   // an unchecked HSK 1 word starts strong
+const seed = w => S.cards[w[0]]?.[3] ? S.cards[w[0]] : isBase(w) ? [P.t, S.set.level === 'shaky' ? 2 : 6, 2.4, 0, 0, 0] : null;   // an unchecked HSK 1 word starts strong
 const setCard = (h, c) => { S.cards[h] = c; save(shard(h)); };
 const span = c => c[1] < 1 ? 'again now' : c[1] === 1 ? '1 day' : c[1] < 30 ? c[1] + ' days' : Math.round(c[1] / 30) + ' mo';
 
 /* ---------- the daily lesson ----------
    Same loop every day: words, one input step, speaking. The last study day of a week is the unit check. */
+const WEAK = { tone: 'Tones', listen: 'Listening', mean: 'Remembering characters', reading: 'Reading' };
 function stepKeys(d) {
+  const k = baseKeys(d), f = S.set.weak.filter(x => WEAK[x] && !k.includes(x));
+  return k.length > 1 && f.length ? [...k, f[d % f.length]] : k;                 // one extra drill on a weak skill
+}
+function baseKeys(d) {
   if (d < P.start || d > P.exam) return [];
   if (resting(d)) return ['words'];
   const w = Math.floor((d - P.start) / 7) + 1, a = P.start + (w - 1) * 7, days = [];
@@ -169,6 +177,8 @@ const STEP = {
   words: ['Words', () => P.newToday + P.reviews.length ? [P.newToday && P.newToday + ' new', P.reviews.length && plural(P.reviews.length, 'review')].filter(Boolean).join(', ') : 'Nothing left today', 'study', () => '', () => !(P.newToday + P.reviews.length), () => P.minutes],
   grammar: ['Grammar', () => gToday()?.t || '', 'gopen', () => '', () => weekGrammar(Math.min(P.week, P.learnWeeks)).every(g => isDone('g:' + g.t)) || Object.entries(S.done).some(([k, t]) => k.startsWith('g:') && t > 0 && dayOf(new Date(t)) === P.t), () => 3],
   listen: ['Listening', () => 'Ten words by ear', 'drill', () => 'listen', () => (S.log[P.t]?.lis || 0) >= 10, () => 3],
+  tone: ['Tones', () => 'Ten words, pick the tones', 'drill', () => 'tone', () => !!S.log[P.t]?.d_tone, () => 3],
+  mean: ['Characters', () => 'Ten words, pick the meaning', 'drill', () => 'mean', () => !!S.log[P.t]?.d_mean, () => 3],
   dialogue: ['Dialogue', () => pickEx('dialogue').title, 'ex', () => pickEx('dialogue').id, () => !!S.log[P.t]?.dl, () => 5],
   reading: ['Reading', () => pickEx('reading').title, 'ex', () => pickEx('reading').id, () => !!S.log[P.t]?.rd, () => 5],
   mock: ['Mock exam', () => pickEx('mock').title, 'ex', () => pickEx('mock').id, () => !!S.log[P.t]?.mk, () => 30],
@@ -197,9 +207,9 @@ const tileCal = () => {
   } return `<div class="cal" style="--w:${P.weeks}" role="img" aria-label="Study calendar, one square per day">${out.join('')}</div>`;
 };
 const path = () => `<ol class="path">${[1, 2, 3].map(l => {
-  const all = P.words.filter(w => lvl(w) === l), n = l === 1 ? all.filter(w => learned(w[0]) || !S.cards[w[0]]).length : all.filter(w => learned(w[0])).length;
+  const all = P.words.filter(w => lvl(w) === l), known = l === 1 || (l === 2 && S.set.level === 'h2'), n = known ? all.filter(w => learned(w[0]) || !S.cards[w[0]]).length : all.filter(w => learned(w[0])).length;
   const p = all.length ? n / all.length * 100 : 0, checked = all.filter(w => learned(w[0])).length;
-  return `<li class="${p >= 100 ? 'full' : ''}" style="--s:${10 + l * 4}px;--p:${p}%"><i></i><b>HSK ${l}</b><span class="small">${l === 1 ? `${all.length} words, ${checked} checked so far` : `${n} of ${all.length} words learned`}</span></li>`;
+  return `<li class="${p >= 100 ? 'full' : ''}" style="--s:${10 + l * 4}px;--p:${p}%"><i></i><b>HSK ${l}</b><span class="small">${known ? `${all.length} words, ${checked} checked so far` : `${n} of ${all.length} words learned`}</span></li>`;
 }).join('')}</ol>`;
 function insights() {
   const out = [], r = last(7, 'r'), acc = r ? Math.round(last(7, 'ok') / r * 100) : null, weak = weakWords(5);
@@ -213,7 +223,7 @@ function insights() {
   if (elapsed > 3 && !last(4, 'lis')) out.push(['No listening for four days', 'Listening is a full section of the exam. Ten questions take about three minutes.']);
   if (elapsed > 3 && !last(4, 'sp')) out.push(['No speaking for four days', 'Five sentences aloud take four minutes, and reading aloud also fixes tones.']);
   const prev = P.week - 1; if (prev > 0 && prev <= P.learnWeeks && !isDone('u:' + prev)) out.push([`Unit ${prev} check not passed`, `Retake “${weekTheme(prev)[0]}” from the Practice page before adding more words.`]);
-  if (P.week <= P.learnWeeks && !weekWords(P.week).some(w => noteOf(w[0]))) out.push([`Week ${P.week} has no word notes yet`, 'Add Vietnamese meanings, Hán Việt and examples from the Content page.']);
+  if (P.week <= P.learnWeeks && !weekWords(P.week).some(w => noteOf(w[0]))) out.push([`Week ${P.week} has no word notes yet`, 'Add meanings in your language and example sentences from the Content page.']);
   if (!elapsed) out.unshift(['Start with one session', 'Finish today’s reviews and new words, then do one listening drill.']);
   return out;
 }
@@ -256,6 +266,41 @@ function eventData() {
   return { summary: `HSK study, ${S.set.minutes} min`, description: 'Reviews first, then new words, then one listening drill.', startTime: `${iso(d)}T${p(h)}:${p(m)}:00`, endTime: `${iso(d + (end >= 1440 ? 1 : 0))}T${p((end / 60 | 0) % 24)}:${p(end % 60)}:00`,
     timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, recurrenceData: [`RRULE:FREQ=WEEKLY;BYDAY=${BY.filter((_, i) => !S.set.rest.includes(i)).join(',')};UNTIL=${iso(P.exam).replace(/-/g, '')}T235959Z`], overrideReminders: [{ method: 'popup', minutes: 0 }], availability: 'AVAILABILITY_FREE' };
 }
+function download(name, text, type) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+function icsFile() {
+  const e = eventData(), t = x => x.replace(/[-:]/g, '');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//HSK 3 study app//EN', 'BEGIN:VEVENT', `UID:hsk3-${Date.now()}@study.local`, `DTSTAMP:${t(new Date().toISOString().slice(0, 19))}Z`, `DTSTART:${t(e.startTime)}`, `DTEND:${t(e.endTime)}`, e.recurrenceData[0].replace(/Z$/, ''), `SUMMARY:${e.summary.replace(/,/g, '\\,')}`, `DESCRIPTION:${e.description.replace(/,/g, '\\,')}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:HSK study', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+}
+async function restore(file) {
+  try {
+    const o = JSON.parse(await file.text()), obj = x => x && typeof x === 'object' && !Array.isArray(x);
+    if (o.app !== 'hsk3' || !['set', 'cards', 'log', 'done', 'packs'].every(k => obj(o[k])) || !/^\d{4}-\d\d-\d\d$/.test(o.set.start) || !/^\d{4}-\d\d-\d\d$/.test(o.set.exam) || !Array.isArray(o.set.rest)) throw 0;
+    S.set = { ...S.set, ...o.set }; for (const k of ['cards', 'log', 'done', 'packs']) S[k] = o[k]; save(); toast('Backup loaded');
+  } catch { toast('That is not a backup file from this app'); }
+  route();
+}
+const NATIVE = ['Vietnamese', 'English', 'Indonesian', 'Thai', 'Korean', 'Japanese', 'Spanish', 'French', 'German', 'Portuguese', 'Russian'];
+const levelField = () => `<label>Starting point<select id="level">${[['h1', 'Finished HSK 1'], ['shaky', 'HSK 1, but shaky'], ['h2', 'Finished HSK 2']].map(([v, t]) => `<option value="${v}" ${S.set.level === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
+const weakField = () => `<div><p class="small" style="margin-bottom:8px">What feels hardest? Each choice adds a short drill to the daily lesson.</p><div class="chips">${Object.entries(WEAK).map(([k, t]) => `<button type="button" data-act="weak" data-k="${k}" aria-pressed="${S.set.weak.includes(k)}">${t}</button>`).join('')}</div></div>`;
+/* First run of the shared file: the learner builds their own plan and sees the result as they answer. */
+V.setup = () => {
+  const s = S.set, total = Math.round((P.pace * 1.5 + 32) / 5) * 5;
+  return `<div class="head"><span class="k">Welcome</span><h1>Let’s build your plan</h1><p class="dek">A few answers set your daily words, lessons and reminders. You can change them any time.</p></div>
+  <div class="bento"><form class="tile s7"><div class="form">
+    <label>Your name<input id="name" value="${esc(s.name)}" maxlength="30" autocomplete="given-name"></label>${levelField()}
+    <label>Exam date<input type="date" id="exam" value="${esc(s.exam)}"></label>
+    <label>Exam version<select id="track"><option value="new" ${s.track === 'new' ? 'selected' : ''}>HSK 3.0 (new)</option><option value="old" ${s.track === 'old' ? 'selected' : ''}>HSK 2.0 (old)</option></select></label>
+    <label>Minutes a day<input type="number" id="minutes" min="10" max="180" step="5" value="${esc(s.minutes)}"></label>
+    <label>Word meanings in<select id="native">${NATIVE.map(x => `<option ${s.native === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div>
+    <div><p class="small" style="margin-bottom:8px">Rest days (reviews only)</p><div class="chips">${DAYS.map((d, i) => `<button type="button" data-act="rest" data-k="${i}" aria-pressed="${s.rest.includes(i)}">${d}</button>`).join('')}</div></div>${weakField()}</form>
+  <section class="tile s5 dark"><span class="k">Your plan</span><div class="num" style="color:#3DD6B5">${P.pace}</div><p>new words a day, ${7 - s.rest.length} days a week</p>
+    <p class="small">${P.left.length} words to HSK 3 in ${plural(P.learnWeeks, 'week')}, then two weeks of revision and mocks before ${fmt(P.exam, { day: 'numeric', month: 'long' })}.</p>
+    <p class="small">${total > s.minutes ? `This needs about ${total} minutes on a full day, more than your ${s.minutes}. A later exam date or fewer rest days makes it lighter.` : `About ${total} minutes on a full day, which fits your ${s.minutes}.`}</p>
+    <div class="end"><button class="btn white" data-act="begin">Start my plan</button></div></section></div>
+  <p style="margin-top:22px"><button class="btn ghost sm" data-act="pickfile">I have a backup file</button><input type="file" id="restore" accept=".json,application/json" hidden></p>`;
+};
 V.plan = () => {
   const s = S.set;
   return `<div class="head"><span class="k">Plan</span><h1 class="sub">${P.pace} new words a day, ${7 - s.rest.length} days a week</h1><p class="dek">${P.left.length} words left to HSK 3. Missed days are spread over the days that remain, so this number moves when you do.</p></div>
@@ -264,12 +309,16 @@ V.plan = () => {
       <label>Start date<input type="date" id="start" value="${s.start}" required></label>
       <label>Exam date<input type="date" id="exam" value="${s.exam}" required></label>
       <label>Exam version<select id="track"><option value="new" ${s.track === 'new' ? 'selected' : ''}>HSK 3.0 (new)</option><option value="old" ${s.track === 'old' ? 'selected' : ''}>HSK 2.0 (old)</option></select></label>
+      <label>Word meanings in<select id="native">${NATIVE.map(x => `<option ${s.native === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
+      ${levelField()}
       <label>Minutes a day<input type="number" id="minutes" min="10" max="180" step="5" value="${esc(s.minutes)}"></label></div>
       <div><p class="small" style="margin-bottom:8px">Rest days (reviews only)</p><div class="chips">${DAYS.map((d, i) => `<button type="button" data-act="rest" data-k="${i}" aria-pressed="${s.rest.includes(i)}">${d}</button>`).join('')}</div></div>
+      ${weakField()}
       ${s.started ? '' : '<div class="row end"><button class="btn" type="button" data-act="begin">Start this plan</button></div>'}</form>
     <section class="tile wide"><span class="k">Reminder</span><label>Study time<input type="time" id="time" value="${esc(s.time)}"></label>
       <p class="small">${s.event ? `Set for ${esc(s.event.time)}. Saving again replaces it.` : 'Adds a repeating event with a phone alert, up to exam day.'}</p>
-      <div class="row end">${mcp ? `<button class="btn sm" data-act="remind" ${ui.busy === 'remind' ? 'disabled' : ''}>${s.event ? 'Update calendar' : 'Add to Google Calendar'}</button>${s.event ? '<button class="btn ghost sm" data-act="unremind">Remove</button>' : ''}` : `<a class="btn sm" target="_blank" rel="noopener" href="${esc(calLink())}">Open in Google Calendar</a>`}</div></section>
+      <div class="row end">${mcp ? `<button class="btn sm" data-act="remind" ${ui.busy === 'remind' ? 'disabled' : ''}>${s.event ? 'Update calendar' : 'Add to Google Calendar'}</button>${s.event ? '<button class="btn ghost sm" data-act="unremind">Remove</button>' : ''}` : `<a class="btn sm" target="_blank" rel="noopener" href="${esc(calLink())}">Open in Google Calendar</a>${SOLO ? '<button class="btn ghost sm" data-act="ics">Other calendars</button>' : ''}`}</div></section>
+    ${SOLO ? `<section class="tile s12"><span class="k">Backup</span><p>Progress is saved only in this browser. Save a file now and then, or to move to another device.</p><div class="row"><button class="btn ghost sm" data-act="backup">Save backup file</button><button class="btn ghost sm" data-act="pickfile">Load backup file</button><input type="file" id="restore" accept=".json,application/json" hidden></div></section>` : ''}
   </div>
   <div class="rail">${Array.from({ length: P.weeks }, (_, i) => {
     const w = i + 1, ws = weekWords(w), n = ws.filter(x => learned(x[0])).length, g = w <= P.learnWeeks ? weekGrammar(w) : [], a = P.start + i * 7, lv = [...new Set(ws.map(lvl))];
@@ -281,7 +330,7 @@ V.plan = () => {
 };
 
 V.practice = () => {
-  const ex = exercises(), pool = P.words.filter(w => learned(w[0]) || lvl(w) === 1).length;
+  const ex = exercises(), pool = P.words.filter(w => learned(w[0]) || isBase(w)).length;
   const D = [['listen', 'Listening', 'Hear a word, pick the characters.'], ['mean', 'Meaning', 'See the characters, pick the meaning.'], ['tone', 'Tones', 'See the characters, pick the right tones.'], ['speak', 'Speaking', 'Hear a sentence and repeat it aloud.']];
   const kinds = [['reading', 'Readings'], ['dialogue', 'Dialogues'], ['mock', 'Mock exams']];
   return `<div class="head"><span class="k">Practice</span><h1 class="sub">Short drills, then real text</h1><p class="dek">Drills draw on ${pool} words you know. A wrong answer puts that word back into today’s reviews.</p></div>
@@ -293,7 +342,7 @@ V.practice = () => {
 function wordRows() {
   const q = ui.q.trim().toLowerCase(), flat = s => s.normalize('NFD').replace(/[\u0300-\u036f\s]/g, '').toLowerCase(), fq = flat(q);
   const list = [...P.base, ...P.target].filter(w => (ui.lvl === 'all' || lvl(w) === +ui.lvl)
-    && (ui.st === 'all' || (ui.st === 'new' ? !learned(w[0]) && lvl(w) > 1 : ui.st === 'known' ? learned(w[0]) : (S.cards[w[0]]?.[4] || 0) > 1))
+    && (ui.st === 'all' || (ui.st === 'new' ? !learned(w[0]) && !isBase(w) : ui.st === 'known' ? learned(w[0]) : (S.cards[w[0]]?.[4] || 0) > 1))
     && (!q || w[0].includes(q) || flat(w[1]).includes(fq) || w[2].toLowerCase().includes(q) || flat(noteOf(w[0])?.vi || '').includes(fq)));
   return `<p class="small" style="margin-bottom:10px">${plural(list.length, 'word')}</p>${list.length ? `<div class="rail">${list.slice(0, ui.n).map(w => { const n = noteOf(w[0]), c = S.cards[w[0]], k = learned(w[0]);
     return `<div class="item word">${say(w[0])}<div><b lang="zh">${w[0]}</b><small>${esc(w[1])}</small></div><div>${esc(w[2])}${n ? `<small>${esc(n.vi)}${n.hv ? ' · ' + esc(n.hv) : ''}</small>` : ''}<small>HSK ${lvl(w)}${k ? `, next ${c[0] <= P.t ? 'today' : fmt(c[0])}` : ''}</small></div><button class="btn ghost sm" data-act="know" data-k="${w[0]}">${k ? 'Forget' : 'I know this'}</button></div>`; }).join('')}</div>` : '<p>No words match. Clear the search or change the filters.</p>'}
@@ -306,16 +355,16 @@ V.words = () => `<div class="head"><span class="k">Words</span><h1 class="sub">$
 const ASKS = ['What should I focus on this week?', 'Explain my weakest words with memory hooks', 'Quiz me on this week’s grammar, one question at a time', 'Write a short dialogue using words I already know', 'I missed a few days. How do I catch up?'];
 V.advisor = () => `<div class="head"><span class="k">Advisor</span><h1 class="sub">What your numbers say to do next</h1></div>
   <div class="bento"><section class="tile s5"><span class="k">This week</span><ul class="tips">${insights().map(i => `<li><b>${esc(i[0])}</b><span class="small">${esc(i[1])}</span></li>`).join('')}</ul>
-    <label class="end">About you (the advisor reads this)<textarea id="about" rows="4" placeholder="For example: I speak Vietnamese and English, tones are fine, I mix up 才 and 就, I have class on Tuesdays.">${esc(S.set.about)}</textarea></label>
-    <label>Explain things in<select id="lang">${['English and Vietnamese', 'English', 'Vietnamese'].map(x => `<option ${S.set.lang === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label></section>
+    <label class="end">About you (the advisor reads this)<textarea id="about" rows="4" placeholder="For example: I speak English at home, tones are hard for me, I mix up 才 and 就, I have class on Tuesdays.">${esc(S.set.about)}</textarea></label>
+    <label>Explain things in<select id="lang">${[...new Set(['English and ' + S.set.native, 'English', S.set.native])].filter(x => x !== 'English and English').map(x => `<option ${S.set.lang === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label></section>
   <section class="tile s7"><span class="k">Ask</span>${ui.chat.length ? `<div class="chat" id="chat">${ui.chat.map(m => `<p class="${m.role === 'user' ? 'me' : ''}">${esc(m.content)}</p>`).join('')}</div>` : ''}
-    ${ui.chat.length ? '' : `<div class="chips">${ASKS.map((a, i) => `<button data-act="ask" data-k="${i}" ${sample ? '' : 'disabled'}>${a}</button>`).join('')}</div>`}
-    <form id="askf" class="end" style="display:grid;gap:10px"><textarea id="askt" data-draft="ask" rows="3" aria-label="Your question" placeholder="Ask about a word, a grammar point or your plan">${esc(ui.drafts.ask || '')}</textarea><div class="row"><button class="btn sm" ${sample && ui.busy !== 'ask' ? '' : 'disabled'}>${ui.busy === 'ask' ? 'Thinking…' : 'Ask'}</button>${ui.chat.length ? '<button type="button" class="btn ghost sm" data-act="clear">New chat</button>' : ''}</div>
-    ${sample ? '' : '<p class="small">Chat works when this page is open in Claude. The advice on this page works everywhere.</p>'}</form></section></div>`;
+    ${ui.chat.length ? '' : `<div class="chips">${ASKS.map((a, i) => `<button data-act="ask" data-k="${i}" ${sample || SOLO ? '' : 'disabled'}>${a}</button>`).join('')}</div>`}
+    <form id="askf" class="end" style="display:grid;gap:10px"><textarea id="askt" data-draft="ask" rows="3" aria-label="Your question" placeholder="Ask about a word, a grammar point or your plan">${esc(ui.drafts.ask || '')}</textarea><div class="row"><button class="btn sm" ${(sample || SOLO) && ui.busy !== 'ask' ? '' : 'disabled'}>${SOLO ? 'Copy question' : ui.busy === 'ask' ? 'Thinking…' : 'Ask'}</button>${ui.chat.length ? '<button type="button" class="btn ghost sm" data-act="clear">New chat</button>' : ''}</div>
+    ${SOLO ? '<p class="small">This copies your question together with your progress numbers. Paste it into any AI chat to get advice that fits your plan.</p>' : sample ? '' : '<p class="small">Chat works when this page is open in Claude. The advice on this page works everywhere.</p>'}</form></section></div>`;
 
 /* ---------- content packs ---------- */
 const KINDS = {
-  notes: { name: 'Word notes', why: 'Vietnamese meaning, Hán Việt reading and an example for each word. Shown on every flashcard.', per: true },
+  notes: { name: 'Word notes', why: 'A meaning in your language and an example sentence for each word. Shown on every flashcard.', per: true },
   reading: { name: 'Reading', why: 'Two short texts that reuse this week’s words, with questions.', per: true },
   dialogue: { name: 'Listening dialogue', why: 'Two dialogues to play line by line, with questions.', per: true },
   grammar: { name: 'Extra grammar', why: 'Points beyond the 22 built in. They join the weekly plan.', per: false },
@@ -328,10 +377,11 @@ function prompt(k, w, words = weekWords(w)) {
   const rules = 'Return only valid JSON: no comments, no text before or after. Use simplified characters, pinyin with tone marks, and Chinese punctuation inside Chinese sentences.';
   const known = `Vocabulary limit: words from ${ver} levels 1 to 3 only.`;
   const exShape = (kind, line) => `{"type":"exercise","items":[{"kind":"${kind}","title":"中文标题 (English title)","lines":[${line}],"qs":[{"q":"question in Chinese","options":["A","B","C"],"answer":0,"why":"short explanation in English"}]}]}`;
-  if (k === 'notes') return `You are a Mandarin teacher for a Vietnamese speaker preparing for ${ver} level 3.\nFor each word below, give the everyday meaning at this level.\n- vi: Vietnamese meaning, 1 to 5 words\n- hv: the Hán Việt reading of the characters. Use "" if there is no accepted reading. Do not guess.\n- zh, py, en: one natural example of 6 to 14 characters, its pinyin and its English translation. ${known}\n- hook: one short memory hint in English. Use the Hán Việt link when it helps, and warn when the Vietnamese cognate has a different meaning.\n${rules}\nFormat: {"type":"notes","items":[{"h":"结婚","vi":"kết hôn","hv":"kết hôn","zh":"他们明年结婚。","py":"Tāmen míngnián jiéhūn.","en":"They will get married next year.","hook":"Same word as Vietnamese kết hôn."}]}\n\nWords:\n${list}`;
+  const nat = S.set.native, viet = nat === 'Vietnamese';
+  if (k === 'notes') return `You are a Mandarin teacher for a ${nat} speaker preparing for ${ver} level 3.\nFor each word below, give the everyday meaning at this level.\n- vi: ${nat} meaning, 1 to 5 words\n${viet ? '- hv: the Hán Việt reading of the characters. Use "" if there is no accepted reading. Do not guess.\n' : ''}- zh, py, en: one natural example of 6 to 14 characters, its pinyin and its English translation. ${known}\n- hook: one short memory hint in English.${viet ? ' Use the Hán Việt link when it helps, and warn when the Vietnamese cognate has a different meaning.' : ''}\n${rules}\nFormat: ${viet ? '{"type":"notes","items":[{"h":"结婚","vi":"kết hôn","hv":"kết hôn","zh":"他们明年结婚。","py":"Tāmen míngnián jiéhūn.","en":"They will get married next year.","hook":"Same word as Vietnamese kết hôn."}]}' : `{"type":"notes","items":[{"h":"结婚","vi":"meaning in ${nat}","zh":"他们明年结婚。","py":"Tāmen míngnián jiéhūn.","en":"They will get married next year.","hook":"结 is to tie: two people tie the knot."}]}`}\n\nWords:\n${list}`;
   if (k === 'reading') return `Write two short Chinese readings for a level 3 ${ver} learner, 120 to 180 characters each: one everyday story and one notice, message or email. The situation is “${weekTheme(w)[0]}”. Use at least 12 of the target words in each, and these patterns once each: ${weekGrammar(w).map(g => g.pat).join('; ')}. ${known}\nPut one sentence in each entry of "lines". Add 4 questions to each text with 3 options. "answer" is the position of the right option, counting from 0. Vary it.\n${rules}\nFormat: ${exShape('reading', '{"zh":"…","py":"…","en":"…"}')}\n\nTarget words:\n${list}`;
   if (k === 'dialogue') return `Write two natural spoken Chinese dialogues for level 3 ${ver} listening practice, 8 to 12 turns each, two speakers, both about “${weekTheme(w)[0]}”. After them the learner should be able to: ${weekTheme(w)[1].toLowerCase()}. Use at least 12 of the target words in each, and these patterns once each: ${weekGrammar(w).map(g => g.pat).join('; ')}. ${known}\n"s" is the speaker’s name in Chinese. Add 4 questions to each with 3 options. "answer" is the position of the right option, counting from 0. Vary it. Ask about purpose, place, time and attitude, as the exam does.\n${rules}\nFormat: ${exShape('dialogue', '{"s":"小月","zh":"…","py":"…","en":"…"}')}\n\nTarget words:\n${list}`;
-  if (k === 'grammar') return `List grammar points needed for ${ver} level 3 that are NOT in this list: ${allGrammar().map(g => g.t).join('; ')}.\nGive 11 to 22 points, easiest first. For each: t = name, use = when to use it in one or two plain English sentences, including the mistake Vietnamese speakers often make, pat = pattern, zh / py / en = one example. ${known}\n${rules}\nFormat: {"type":"grammar","items":[{"t":"…","use":"…","pat":"…","zh":"…","py":"…","en":"…"}]}`;
+  if (k === 'grammar') return `List grammar points needed for ${ver} level 3 that are NOT in this list: ${allGrammar().map(g => g.t).join('; ')}.\nGive 11 to 22 points, easiest first. For each: t = name, use = when to use it in one or two plain English sentences, including the mistake ${S.set.native} speakers often make, pat = pattern, zh / py / en = one example. ${known}\n${rules}\nFormat: {"type":"grammar","items":[{"t":"…","use":"…","pat":"…","zh":"…","py":"…","en":"…"}]}`;
   return `Write an original 30-question mock in the style of ${ver} level 3. Do not copy published exam papers. ${known}\nQuestions 1 to 12, listening: put the Chinese to be read aloud in "audio" and the question in "q".\nQuestions 13 to 24, reading: fill the blank, match the reply, short passage (put the passage inside "q").\nQuestions 25 to 30, writing: options are three word orders of one sentence and only one is correct.\nEach has 3 options. "answer" is the position of the right option, counting from 0. Spread the answers evenly. "why" explains the answer in one English sentence.\n${rules}\nFormat: {"type":"exercise","items":[{"kind":"mock","title":"Mock exam ${has('mock') + 1}","lines":[],"qs":[{"audio":"…","q":"…","options":["…","…","…"],"answer":2,"why":"…"}]}]}`;
 }
 function parsePack(text) {
@@ -353,7 +403,7 @@ function addPack(p, week) {
 const NEED = [
   ['Exam date and version', 'Your registration page or test center. Set both on the Plan page.', 'Changes the word list and the daily pace', () => S.set.started],
   ['A few lines about you', 'Languages, weak points, class times. Write it on the Advisor page.', 'Lets the advisor give specific advice', () => !!S.set.about.trim()],
-  ['Word notes for every week', 'Prompt 1 below, once a week or all at once.', 'Vietnamese meaning, Hán Việt, examples', () => Array.from({ length: P.learnWeeks }, (_, i) => i + 1).every(w => has('notes', w) >= weekWords(w).length * .9)],
+  ['Word notes for every week', 'Prompt 1 below, once a week or all at once.', 'Meanings in your language, examples', () => Array.from({ length: P.learnWeeks }, (_, i) => i + 1).every(w => has('notes', w) >= weekWords(w).length * .9)],
   ['Readings and dialogues', 'Prompts 2 and 3 below, one of each a week.', 'Reading speed and listening in context', () => has('reading', packWeek()) > 0 && has('dialogue', packWeek()) > 0],
   ['Three mock exams', 'Prompt 5 below, ready before the last two weeks.', 'Timing and exam habits', () => has('mock') >= 3],
   ['An official sample paper', 'Free on chinesetest.cn. Sit it on paper and tell the advisor your section scores.', 'The only true check of exam format', () => isDone('n:paper')],
@@ -378,11 +428,13 @@ function render() {
   render.v = view;
   document.querySelectorAll('#tabs a').forEach(a => a.toggleAttribute('aria-current', a.hash === '#' + view) );
   document.querySelectorAll('#tabs a[aria-current]').forEach(a => a.setAttribute('aria-current', 'page'));
+  document.body.classList.toggle('setup', view === 'setup');
+  $('.brand b').textContent = S.set.name ? S.set.name + '’s HSK 3' : 'HSK 3';
   $('#navsub').textContent = `week ${P.week} of ${P.weeks}`;
   const c = $('#chat'); if (c) c.scrollTop = c.scrollHeight;
   if (f && $('#' + f)) $('#' + f).focus({ preventScroll: true });
 }
-const route = () => { const v = location.hash.slice(1); view = V[v] ? v : 'today'; ui.reset = false; render(); scrollTo(0, 0); };
+const route = () => { const v = location.hash.slice(1); view = SOLO && !S.set.started ? 'setup' : V[v] && v !== 'setup' ? v : 'today'; ui.reset = false; render(); scrollTo(0, 0); };
 
 /* ---------- player: flashcards, drills, exercises ---------- */
 const dlg = $('#player');
@@ -399,8 +451,8 @@ function study(extra) {
 }
 function card() {
   if (R.i >= R.q.length) { const { n, r, ok } = R; return finish('Session done', `${plural(n, 'new word')}, ${plural(r, 'review')}${r ? `, ${Math.round(ok / r * 100)}% remembered` : ''}.`); }
-  const w = R.q[R.i], isNew = !learned(w[0]) && lvl(w) > 1, n = noteOf(w[0]), c = seed(w), show = R.shown || isNew; R.isNew = isNew;
-  frame(R.i, R.q.length, `<div class="face"><span class="k">${isNew ? 'New word' : learned(w[0]) ? 'Review' : 'HSK 1 check'}</span><div class="big ${w[0].length > 3 ? 'long' : ''}" lang="zh">${w[0]}</div>
+  const w = R.q[R.i], isNew = !learned(w[0]) && !isBase(w), n = noteOf(w[0]), c = seed(w), show = R.shown || isNew; R.isNew = isNew;
+  frame(R.i, R.q.length, `<div class="face"><span class="k">${isNew ? 'New word' : learned(w[0]) ? 'Review' : 'Quick check'}</span><div class="big ${w[0].length > 3 ? 'long' : ''}" lang="zh">${w[0]}</div>
     ${show ? `<div class="py">${esc(w[1])}</div><div class="en">${esc(w[2])}</div>${n ? `<div>${esc(n.vi)}${n.hv ? ` <span class="small">Hán Việt: ${esc(n.hv)}</span>` : ''}</div><div class="ex"><p class="zh" lang="zh">${esc(n.zh)}</p><p class="small">${esc(n.py)}<br>${esc(n.en)}</p>${n.hook ? `<p class="small" style="margin-top:8px">${esc(n.hook)}</p>` : ''}</div>` : ''}<div class="row">${say(w[0])}${n ? `<button class="btn ghost sm" data-say="${esc(n.zh)}">Play sentence</button>` : ''}</div>` : '<p class="small">Say it aloud, then check.</p>'}</div>
     ${show ? `<div class="grades">${['Again', 'Hard', 'Good', 'Easy'].map((g, i) => `<button class="btn ${i === 2 ? '' : 'ghost'}" data-act="grade" data-k="${i}">${g}<small>${span(next(c, i))}</small></button>`).join('')}</div>` : '<button class="btn" style="width:100%" data-act="show">Show answer</button>'}
     <p class="small" style="margin-top:12px;text-align:center">${show ? 'Keys 1 to 4' : 'Space to show'}</p>`, R.undo ? '<button class="btn ghost sm" data-act="undo">Undo</button>' : '');
@@ -430,7 +482,7 @@ function drill(kind, unit) {
   plan(); const heard = voice || tts;
   if (kind === 'listen' && !heard) return toast('No Chinese voice on this device. Add one in your system speech settings.');
   if (kind === 'unit') unit = +unit || Math.min(P.week, P.learnWeeks);
-  const known = P.words.filter(w => learned(w[0]) || lvl(w) === 1), from = unit ? weekWords(unit).filter(w => learned(w[0])) : known;
+  const known = P.words.filter(w => learned(w[0]) || isBase(w)), from = unit ? weekWords(unit).filter(w => learned(w[0])) : known;
   if (unit && from.length < 10) return toast('Learn at least ten words of this unit first');
   const kinds = kind === 'unit' ? ['mean', 'tone', ...(heard ? ['listen'] : [])] : [kind], tonal = w => wrongTones(w[1]).length === 3;
   const qs = shuffle(from.filter(w => kind !== 'tone' || tonal(w))).slice(0, unit ? 20 : 10).map((w, i) => {
@@ -485,6 +537,7 @@ function lines() {
 function quiz() {
   if (R.i >= R.qs.length) {
     if (R.x) { markDone('x:' + R.x.id); bump({ [{ reading: 'rd', dialogue: 'dl', mock: 'mk' }[R.kind]]: 1 }); }
+    if (!R.x && !R.unit) bump({ ['d_' + R.kind]: 1 });
     if (R.unit) { const pass = R.right / R.qs.length >= .8; bump({ ck: 1 }); if (pass) markDone('u:' + R.unit); return finish(pass ? `Unit ${R.unit} passed` : `${R.right} of ${R.qs.length} right`, pass ? `${R.right} of ${R.qs.length} right.` : 'You need 80%. The words you missed are back in today’s reviews, so try again after them.'); }
     return finish(`${R.right} of ${R.qs.length} right`, R.x ? 'Marked as done. Open it again any time.' : R.right === R.qs.length ? 'All correct.' : 'The ones you missed are back in today’s reviews.');
   }
@@ -516,10 +569,13 @@ Today: ${P.newToday} new and ${P.reviews.length} reviews left. Last 7 days: ${la
 Slipping words: ${weakWords(12).map(x => `${x[0]} (${S.cards[x[0]][4]} misses)`).join(', ') || 'none yet'}.
 This week’s words: ${w || 'none, revision weeks'}.
 This week’s grammar: ${weekGrammar(Math.min(P.week, P.learnWeeks)).map(g => g.t).join('; ')}.
+Weak skills: ${S.set.weak.map(x => WEAK[x]).join(', ') || 'not given'}. Name: ${S.set.name || 'not given'}.
 About the learner: ${S.set.about || 'not given'}.`;
 }
 async function ask(t) {
-  t = t.trim(); if (!t || !sample || ui.busy) return;
+  t = t.trim(); if (!t) return;
+  if (SOLO) return copy(brief() + '\n\nLearner says: ' + t);
+  if (!sample || ui.busy) return;
   ui.chat.push({ role: 'user', content: t }); ui.drafts.ask = ''; ui.busy = 'ask';
   const hist = ui.chat.slice(-12); while (hist[0].role !== 'user') hist.shift();
   const msgs = hist.map((m, i) => i ? m : { role: 'user', content: brief() + '\n\nLearner says: ' + m.content });
@@ -559,7 +615,11 @@ const A = {
   drill: k => drill(k), unit: k => drill('unit', k), ex: openEx, speakrun: speakRun, rec: record, spoke: () => { R.rec?.abort(); R.rec = null; R.i++; R.heard = null; bump({ sp: 1 }); speakCard(); if (R.mode === 'speak') speak(R.q[R.i].zh); },
   gopen: () => $('#gram')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), text: () => { R.text = !R.text; lines(); }, help: () => { R.help = !R.help; if (R.help) R.text = true; lines(); }, toq: quiz, pick: k => pick(+k), nextq: () => { R.i++; R.picked = null; quiz(); },
   rest: k => { const i = +k, r = S.set.rest; if (!r.includes(i) && r.length > 4) return toast('Keep at least two study days'); setSet({ rest: r.includes(i) ? r.filter(x => x !== i) : [...r, i] }); render(); },
-  begin: () => { setSet({ started: true }); docNames().forEach(n => dirty.add(n)); toast('Plan started'); location.hash = '#today'; },
+  weak: k => { const w = S.set.weak; setSet({ weak: w.includes(k) ? w.filter(x => x !== k) : [...w, k] }); render(); },
+  begin: () => { setSet({ started: true }); docNames().forEach(n => dirty.add(n)); toast('Plan started'); if (location.hash === '#today' || !location.hash) route(); else location.hash = '#today'; },
+  ics: () => { download('hsk-study.ics', icsFile(), 'text/calendar'); toast('Open the file to add it to your calendar'); },
+  backup: () => { download(`hsk3-backup-${iso(P.t)}.json`, JSON.stringify({ app: 'hsk3', ...S }), 'application/json'); toast('Backup saved'); }, pickfile: () => $('#restore').click(),
+  theme: () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'),
   remind: () => remind(false), unremind: () => remind(true),
   gram: k => { markDone('g:' + k, !isDone('g:' + k)); render(); }, need: k => { markDone(k, !isDone(k)); render(); },
   know: h => { const w = WORDS.find(x => x[0] === h); setCard(h, learned(h) ? [0, 0, 2.4, 0, 0, Date.now()] : [P.t + 7 + Math.random() * 14 | 0, 14, 2.4, 1, 0, Date.now()]); plan(); $('#rows').innerHTML = wordRows(); },
@@ -585,6 +645,10 @@ document.addEventListener('change', e => {
   if (['about', 'lang', 'time'].includes(id) && (value || id === 'about')) { setSet({ [id]: value }); if (id === 'time') render(); }
   if (id === 'minutes') { setSet({ minutes: Math.min(180, Math.max(10, +value || 40)) }); render(); }
   if (id === 'track') { setSet({ track: value }); render(); }
+  if (id === 'name') { setSet({ name: value.trim() }); render(); }
+  if (id === 'level') { setSet({ level: value }); render(); }
+  if (id === 'native') { setSet({ native: value, lang: value === 'English' ? 'English' : 'English and ' + value }); render(); }
+  if (id === 'restore' && e.target.files[0]) restore(e.target.files[0]);
   if ((id === 'start' || id === 'exam') && value) {
     const s = id === 'start' ? value : S.set.start, x = id === 'exam' ? value : S.set.exam;
     if (fromIso(x) - fromIso(s) < 21 || fromIso(x) - fromIso(s) > 400) { toast('Leave between 3 weeks and 13 months before the exam'); return render(); }
@@ -596,6 +660,8 @@ document.addEventListener('keydown', e => {
   if (R.mode === 'cards') { const open = R.shown || R.isNew; if (!open && e.key === ' ') { e.preventDefault(); A.show(); } else if (open && '1234'.includes(e.key)) grade(+e.key - 1); else if (e.key === 'z') undo(); }
   else if (R.mode === 'quiz' && !btn) { const n = +e.key; if (R.picked === null && n && $(`[data-act=pick][data-k="${n - 1}"]`)) pick(n - 1); else if (R.picked !== null && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); A.nextq(); } }
 });
+const setTheme = t => { document.documentElement.dataset.theme = t; $('#theme').textContent = t === 'dark' ? 'Light' : 'Dark'; $('#theme').setAttribute('aria-label', `Switch to ${t === 'dark' ? 'light' : 'dark'} mode`); try { localStorage.setItem(KEY + '-theme', t); } catch { /* optional */ } };
+if (SOLO) { let t = 'light'; try { t = localStorage.getItem(KEY + '-theme') === 'dark' ? 'dark' : 'light'; } catch { /* light */ } setTheme(t); }
 addEventListener('hashchange', route);
 document.addEventListener('visibilitychange', async () => {
   if (document.hidden) return void flush();
@@ -605,7 +671,7 @@ document.addEventListener('visibilitychange', async () => {
 
 (async () => {
   try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o) { S.set = { ...S.set, ...o.set }; for (const k of ['cards', 'log', 'done', 'packs']) S[k] = o[k] || {}; } ui.drafts = JSON.parse(localStorage.getItem(KEY + '-drafts') || '{}'); } catch { /* start fresh */ }
-  try { const r = await fetch('words.json'); if (!r.ok) throw 0; WORDS = await r.json(); WORDS.forEach((w, i) => RANK.set(w, i)); }
+  try { if (SOLO) WORDS = window.HSK_WORDS; else { const r = await fetch('words.json'); if (!r.ok) throw 0; WORDS = await r.json(); } WORDS.forEach((w, i) => RANK.set(w, i)); }
   catch { $('#main').innerHTML = '<h1 class="sub">The word list did not load</h1><p class="dek">Check your connection and reload the page.</p>'; return; }
   route(); connect();
 })();

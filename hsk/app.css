@@ -113,6 +113,9 @@ a.tile { text-decoration:none; }
 .steps i { width:18px; height:18px; border-radius:50%; border:3px solid var(--chip); } .steps .done i { background:var(--chip); } .steps b { font-weight:600; display:block; } .steps .done b { color:var(--muted); }
 .days { display:grid; grid-template-columns:repeat(auto-fit,minmax(112px,1fr)); gap:8px; } .days div { background:var(--l1); border:1px solid transparent; border-radius:14px; padding:12px; font-size:14px; display:grid; gap:3px; align-content:start; } .days b { font-weight:600; } .days span { color:var(--muted); } .days .on { border-color:var(--chip); }
 
+.setup #tabs, .setup .nav [data-act=study] { display:none; }
+.brand b { max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
 /* forms */
 label { display:grid; gap:6px; font-size:14px; color:var(--ink-2); }
 input,select,textarea { font:16px/1.4 inherit; font-family:inherit; color:var(--ink); background:var(--l0); border:1px solid var(--line-2); border-radius:14px; padding:10px 14px; min-height:44px; width:100%; }
@@ -139,10 +142,11 @@ dialog::backdrop { background:rgba(14,18,17,.55); }
 .line { display:grid; grid-template-columns:40px minmax(0,1fr); gap:12px; padding:8px 0; text-align:left; }
 #toast { position:fixed; inset:auto auto 28px 50%; border:0; margin:0; display:block; transform:translate(-50%,20px); background:var(--ink); color:var(--l0); padding:12px 20px; border-radius:999px; font-size:15px; opacity:0; pointer-events:none; transition:.2s; z-index:40; max-width:calc(100% - 32px); } #toast.on { opacity:1; transform:translate(-50%,0); }
 
-@media (max-width:900px) { .brand small,.nav>.btn { display:none; } .tile.s3 { grid-column:span 6; } .s5,.s6,.s7,.s8,.s12,.wide { grid-column:1/-1; } .tile { padding:22px; } .cal { max-width:460px; } }
+.nav-end { display:flex; gap:8px; }
+@media (max-width:900px) { .brand small,.nav [data-act=study] { display:none; } .tile.s3 { grid-column:span 6; } .s5,.s6,.s7,.s8,.s12,.wide { grid-column:1/-1; } .tile { padding:22px; } .cal { max-width:460px; } }
 @media (max-width:680px) {
   main { padding:84px 16px 110px; }
-  .nav { position:absolute; top:10px; padding:7px 12px 7px 8px; width:auto; left:16px; transform:none; background:var(--card); backdrop-filter:none; -webkit-backdrop-filter:none; }
+  .nav { position:absolute; top:10px; padding:7px 12px 7px 8px; width:auto; left:16px; gap:18px; transform:none; background:var(--card); backdrop-filter:none; -webkit-backdrop-filter:none; }
   #tabs { position:fixed; left:12px; right:12px; bottom:12px; justify-content:space-between; gap:0; background:var(--card); border:1px solid var(--line); border-radius:999px; padding:4px; box-shadow:0 10px 30px -14px rgba(17,22,20,.45); }
   #tabs a { padding:11px 7px; font-size:13px; }
   #main .tile,.s5 { grid-column:1/-1; padding:22px; } .tile.dark { min-height:300px; } 
