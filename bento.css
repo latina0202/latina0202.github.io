@@ -243,3 +243,21 @@ body[data-theme="dark"] .proj-grid > .proj-lead.text-only { background: #1B2220;
 }
 /* contact card lines up with the content edges of the other sections */
 #contact .container { max-width: calc(var(--max-width) - 52px); }
+
+/* AIESEC video: a clear "Watch the video" pill over a slightly darker photo */
+.video-thumb .play { cursor: pointer; }
+.video-thumb .play::after { background: linear-gradient(to top, rgba(10, 14, 12, 0.72), rgba(10, 14, 12, 0.28)); transition: background .2s ease; }
+.video-thumb .play:hover::after { background: linear-gradient(to top, rgba(10, 14, 12, 0.78), rgba(10, 14, 12, 0.4)); }
+.video-thumb .play-btn {
+  width: auto; height: auto; margin: 0; padding: 12px 20px 12px 16px;
+  left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: inline-flex; align-items: center; gap: 9px; white-space: nowrap;
+  border-radius: 999px; background: #FFFFFF; color: #111614;
+  font-size: 15px; font-weight: 600; letter-spacing: -0.01em;
+  box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.5);
+}
+.video-thumb .play-btn svg { color: var(--chip); }
+.video-thumb .play:hover .play-btn,
+.video-thumb .play:focus-visible .play-btn { transform: translate(-50%, -50%) scale(1.05); }
+.video-thumb .play:focus-visible { outline: 3px solid #FFFFFF; outline-offset: -6px; }
+.video-thumb .play-label { font-family: 'Geist', 'Inter', system-ui, sans-serif; text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 500; }
