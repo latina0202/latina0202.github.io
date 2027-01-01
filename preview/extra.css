@@ -1,0 +1,33 @@
+/* Demo layer: dark Career Inspiration band, pull quote, hover lift, contact buttons */
+
+/* 1. Career Inspiration as a dark teal band */
+.band-dark { background: #0F3A37 !important; color: #E9F2EF; }
+.band-dark .eyebrow { color: #8FD3C4; }
+.band-dark .section-title { color: #FFFFFF; }
+.band-dark .about p { color: #C8DAD5; }
+.band-dark .aside { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.14); }
+.band-dark .aside h3 { color: #FFFFFF; }
+.band-dark .aside ol.qs { color: #D7E6E2; }
+.band-dark .aside ol.qs li::marker { color: #8FD3C4; font-weight: 600; }
+body[data-theme="dark"] .band-dark { background: #0B2624 !important; }
+
+/* 3. Pull quote */
+.pull-quote { padding: 72px 0 80px; background: var(--l0); }
+.pull-quote blockquote { max-width: 900px; margin: 0; }
+.pull-quote p {
+  font-family: 'Geist', 'Inter', system-ui, sans-serif;
+  font-size: clamp(28px, 4.2vw, 48px); line-height: 1.12; font-weight: 600; letter-spacing: -0.035em;
+  color: var(--ink); text-wrap: balance;
+}
+.pull-quote footer { margin-top: 20px; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--chip); }
+@media (max-width: 720px) { .pull-quote { padding: 44px 0 52px; } }
+
+/* 4. Cards lift on hover */
+.proj, .b-card, .proj-grid > .proj-lead { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+@media (hover: hover) {
+  .proj:hover, .b-card:hover, .proj-grid > .proj-lead:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -22px rgba(17, 22, 20, 0.35); }
+  body[data-theme="dark"] .proj:hover, body[data-theme="dark"] .b-card:hover { box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.8); }
+}
+
+/* 6. Clear next step at the end */
+.contact-cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px; }
